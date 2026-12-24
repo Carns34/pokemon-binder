@@ -6,10 +6,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Pokédex Binder">
+<meta name="apple-mobile-web-app-title" content="Carns Card Collection">
 <meta name="theme-color" content="#0d0d0f">
 <meta name="description" content="A virtual National Pokédex binder you can flip through, page by page.">
-<title>Pokémon National Pokédex Binder</title>
+<title>Carns Card Collection</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23fff' stroke='%23222' stroke-width='3'/%3E%3Cpath d='M2 32a30 30 0 0 1 60 0z' fill='%23e3352d'/%3E%3Cpath d='M2 32h60' stroke='%23222' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23fff' stroke='%23222' stroke-width='4'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111'/%3E%3Ccircle cx='32' cy='32' r='24' fill='%23fff' stroke='%23222' stroke-width='3'/%3E%3Cpath d='M8 32a24 24 0 0 1 48 0z' fill='%23e3352d'/%3E%3Cpath d='M8 32h48' stroke='%23222' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23fff' stroke='%23222' stroke-width='3'/%3E%3C/svg%3E">
 <style>
@@ -73,7 +73,7 @@ h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px;white-space:nowra
 .filter button[aria-pressed=true]{background:#33333d;color:#fff}
 
 /* ---------- stage ---------- */
-.stage{flex:1 1 auto;position:relative;display:flex;align-items:center;justify-content:center;min-height:0;padding:10px 64px 8px;perspective:2600px}
+.stage{flex:1 1 auto;position:relative;display:flex;align-items:center;justify-content:center;min-height:0;padding:10px 64px 8px;perspective:2000px}
 .binder{position:relative;display:flex;transform-style:preserve-3d}
 .page{
   position:relative; background:
@@ -177,14 +177,22 @@ h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px;white-space:nowra
 .edge.prev{left:4px}.edge.next{right:4px}
 
 /* ---------- 3D turning leaf ---------- */
-.leaf{position:absolute;top:0;bottom:0;transform-style:preserve-3d;z-index:10;will-change:transform;pointer-events:none}
-.leaf .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
-.leaf .face .page{width:100%!important;height:100%!important;border-radius:0}
+.leaf{position:absolute;top:0;transform-style:preserve-3d;z-index:10;will-change:transform;pointer-events:none}
+.leaf .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:#141417}
+.leaf .face .page{width:100%!important;height:100%!important;border-radius:0;box-shadow:none!important}
 .leaf .back{transform:rotateY(180deg)}
-.leaf .face .shade{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:8}
-.leaf.next{transform-origin:left center}
+.leaf .face .shade,.leaf .face .sheen,.leaf .face .edge{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:8}
+.leaf .face .edge{inset:auto;top:0;bottom:0;width:3px;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(210,210,220,.55),rgba(0,0,0,.6));opacity:1}
+.leaf.next .face .edge,.leaf.mnext .face.front .edge,.leaf.mprev .face.back .edge{right:0}
+.leaf.prev .face .edge,.leaf.mnext .face.back .edge,.leaf.mprev .face.front .edge{left:0}
+.leaf.next,.leaf.mnext,.leaf.mprev{transform-origin:left center}
 .leaf.prev{transform-origin:right center}
-.under-shade{position:absolute;top:0;bottom:0;pointer-events:none;z-index:5;opacity:0}
+.leaf .cast{position:absolute;top:0;bottom:0;width:60%;pointer-events:none;opacity:0;z-index:9}
+.under-shade,.cast-shadow{position:absolute;top:0;pointer-events:none;z-index:5;opacity:0}
+.cast-shadow{z-index:9}
+/* rings and spine stay visible above the turning leaf */
+.spine{z-index:12}
+.ring{z-index:13}
 
 /* list views (Missing / Owned on small screens) */
 .listwrap{display:none;position:absolute;inset:0;overflow:auto;padding:12px 12px 24px;-webkit-overflow-scrolling:touch}
@@ -195,7 +203,7 @@ body.listmode .binder,body.listmode .edge{display:none}
 .listhead{max-width:1200px;margin:0 auto 10px;color:var(--muted);font-size:13px;text-align:center}
 
 /* single-page layout */
-body.single .stage{padding:8px 8px 4px}
+body.single .stage{padding:8px 8px 4px;perspective:1400px}
 body.single .spine,body.single .ring{display:none}
 body.single .edge{width:26px}
 body.single .edge span{width:22px;height:54px;font-size:22px;background:rgba(255,255,255,.05)}
@@ -218,7 +226,7 @@ body.single .hint{display:none}
 <header class="toolbar">
   <div class="brand">
     <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#fff" stroke="#222" stroke-width="3"/><path d="M2 32a30 30 0 0 1 60 0z" fill="#e3352d"/><path d="M2 32h60" stroke="#222" stroke-width="4"/><circle cx="32" cy="32" r="9" fill="#fff" stroke="#222" stroke-width="4"/></svg>
-    <h1>Pokémon National Pokédex Binder</h1>
+    <h1>Carns Card Collection</h1>
     <span class="ro" title="This binder is view-only">View only</span>
   </div>
   <div class="progress" aria-live="polite">
@@ -264,7 +272,7 @@ let pendingHighlight = null;
 const $ = (id) => document.getElementById(id);
 const binder = $('binder'), stage = $('stage');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const TURN_MS = reduceMotion ? 0 : 850;
+const TURN_MS = reduceMotion ? 0 : 760;
 
 const isSpread = () => !single;
 const step = () => (isSpread() ? 2 : 1);
@@ -370,86 +378,124 @@ function canGo(dir) {
   return page > 1;
 }
 
+let current = null;      // active turn: {anim, target, finish}
+let queuedDir = 0;       // rapid click: remember the latest requested direction
+
 function turn(dir) {
-  if (animating || !DATA) return;
+  if (!DATA) return;
   if (document.body.classList.contains('listmode')) return;
+  if (animating) {
+    // rapid click: snap the current turn to its end, then continue in the requested direction
+    queuedDir = dir;
+    if (current) current.anim.finish();
+    return;
+  }
   if (!canGo(dir)) return;
   const target = normPage(page + dir * step());
   if (TURN_MS === 0) { page = target; render(); return; }
   animating = true;
   const pw = +binder.dataset.pw, ph = +binder.dataset.ph;
   const leaf = document.createElement('div');
-  leaf.className = 'leaf ' + (dir > 0 ? 'next' : 'prev');
-  let underShade;
+  const fwd = dir > 0;
+  leaf.className = 'leaf ' + (!single ? (fwd ? 'next' : 'prev') : (fwd ? 'mnext' : 'mprev'));
+  leaf.style.height = ph + 'px';
+  leaf.style.width = pw + 'px';
+  const extras = '<div class="shade"></div><div class="sheen"></div><div class="edge"></div>';
+  const face = (cls, html) => '<div class="face ' + cls + '">' + html + extras + '</div>';
+
   if (!single) {
-    // spread: leaf is one page wide, hinged at the spine
-    leaf.style.width = pw + 'px'; leaf.style.height = ph + 'px'; leaf.style.top = '0'; leaf.style.bottom = 'auto';
-    if (dir > 0) {
+    // spread: the leaf is one page wide, hinged on the center spine
+    if (fwd) {
       leaf.style.left = pw + 'px';
-      leaf.innerHTML = '<div class="face front">' + pageHTML(page + 1, 'right', true) + '<div class="shade"></div></div>' +
-                       '<div class="face back">' + pageHTML(target, 'left', true) + '<div class="shade"></div></div>';
-      // reveal next right page underneath the turning right page
+      // front = outgoing right page; back = incoming left page of the next spread
+      leaf.innerHTML = face('front', pageHTML(page + 1, 'right', true)) + face('back', pageHTML(target, 'left', true));
+      // the next right page is already lying underneath the lifting leaf
       const rp = binder.querySelector('.page.right');
       const tmp = document.createElement('div'); tmp.innerHTML = pageHTML(target + 1, 'right', true);
       rp.replaceWith(tmp.firstChild);
-      underShade = shadeEl(pw, 0, pw, ph, 'left');
     } else {
       leaf.style.left = '0px';
-      leaf.innerHTML = '<div class="face front">' + pageHTML(page, 'left', true) + '<div class="shade"></div></div>' +
-                       '<div class="face back">' + pageHTML(target + 1, 'right', true) + '<div class="shade"></div></div>';
+      leaf.innerHTML = face('front', pageHTML(page, 'left', true)) + face('back', pageHTML(target + 1, 'right', true));
       const lp = binder.querySelector('.page.left');
       const tmp = document.createElement('div'); tmp.innerHTML = pageHTML(target, 'left', true);
       lp.replaceWith(tmp.firstChild);
-      underShade = shadeEl(0, 0, pw, ph, 'right');
     }
   } else {
-    leaf.style.width = pw + 'px'; leaf.style.height = ph + 'px'; leaf.style.left = '0px';
-    if (dir > 0) {
-      leaf.style.transformOrigin = 'left center';
-      leaf.innerHTML = '<div class="face front">' + pageHTML(page, 'single', true) + '<div class="shade"></div></div>' +
-                       '<div class="face back">' + pageHTML(target, 'single', true) + '<div class="shade"></div></div>';
+    leaf.style.left = '0px';
+    if (fwd) {
+      // current page peels away from the left spine, revealing the next page underneath
+      leaf.innerHTML = face('front', pageHTML(page, 'single', true)) + face('back', pageHTML(target, 'single', true));
       binder.innerHTML = pageHTML(target, 'single', true);
     } else {
-      // previous page swings back in from the left
-      leaf.style.transformOrigin = 'left center';
-      leaf.innerHTML = '<div class="face front">' + pageHTML(target, 'single', true) + '<div class="shade"></div></div>' +
-                       '<div class="face back">' + pageHTML(page, 'single', true) + '<div class="shade"></div></div>';
+      // previous page swings back in from the left and lands on top of the current page
+      leaf.innerHTML = face('front', pageHTML(target, 'single', true)) + face('back', pageHTML(page, 'single', true));
     }
-    sizePages(pw, ph);
-    underShade = shadeEl(0, 0, pw, ph, 'left');
   }
   sizePages(pw, ph);
   binder.appendChild(leaf);
-  if (underShade) binder.appendChild(underShade);
 
-  const dur = TURN_MS;
-  let frames, shadeFrames;
-  if (!single) {
-    frames = dir > 0 ? [{transform:'rotateY(0deg)'},{transform:'rotateY(-180deg)'}] : [{transform:'rotateY(0deg)'},{transform:'rotateY(180deg)'}];
-  } else {
-    frames = dir > 0 ? [{transform:'rotateY(0deg)'},{transform:'rotateY(-180deg)'}] : [{transform:'rotateY(-180deg)'},{transform:'rotateY(0deg)'}];
+  // stationary pages underneath: the one being revealed and the one being covered
+  const revealLeft = !single ? (fwd ? pw : 0) : 0;          // side the leaf lifts from
+  const landLeft = !single ? (fwd ? 0 : pw) : 0;            // side the leaf lands on
+  const revealShade = shadowEl(revealLeft, pw, ph, (!single && !fwd) || single ? 'left' : 'right', 'reveal');
+  const landShade = shadowEl(landLeft, pw, ph, (!single && !fwd) ? 'right' : 'left', 'land');
+  binder.appendChild(revealShade);
+  if (!single) binder.appendChild(landShade);
+
+  const dur = single ? 640 : 760;
+  const ease = 'cubic-bezier(.42,.02,.3,1)';
+  let frames;
+  if (!single) frames = fwd ? [0, -180] : [0, 180];
+  else frames = fwd ? [0, -180] : [-180, 0];
+  const anim = leaf.animate(frames.map(a => ({transform: 'rotateY(' + a + 'deg)'})), {duration: dur, easing: ease, fill: 'forwards'});
+
+  // progress p: 0 = start, 1 = end. For mobile "previous", the leaf starts folded over and opens.
+  const anims = [anim];
+  const kf = (fn, n = 25) => Array.from({length: n + 1}, (_, i) => { const t = i / n; return Object.assign({offset: t}, fn(t)); });
+  const peak = t => Math.sin(Math.PI * t);              // 0 at ends, 1 at the middle (leaf upright)
+  const front = leaf.querySelector('.front'), back = leaf.querySelector('.back');
+  const hingeSideFront = (!single ? fwd : fwd) ? 'right' : 'left';   // free edge side of the front face
+  const hingeSideBack = hingeSideFront === 'right' ? 'left' : 'right';
+  // front face darkens toward its free edge as it lifts; back face starts dark and brightens as it lands
+  front.querySelector('.shade').style.background = 'linear-gradient(to ' + hingeSideFront + ', rgba(0,0,0,0) 0%, rgba(0,0,0,.25) 55%, rgba(0,0,0,.62) 100%)';
+  back.querySelector('.shade').style.background = 'linear-gradient(to ' + hingeSideBack + ', rgba(0,0,0,0) 0%, rgba(0,0,0,.25) 55%, rgba(0,0,0,.62) 100%)';
+  const prog = t => (!single ? t : (fwd ? t : 1 - t));    // 0 = lying on the starting side
+  anims.push(front.querySelector('.shade').animate(kf(t => ({opacity: 0.85 * Math.pow(prog(t), 1.3)})), {duration: dur, easing: ease, fill: 'forwards'}));
+  anims.push(back.querySelector('.shade').animate(kf(t => ({opacity: 0.85 * Math.pow(1 - prog(t), 1.3)})), {duration: dur, easing: ease, fill: 'forwards'}));
+  // specular sheen sweeping across the plastic sleeve as the page bends
+  for (const f of [front, back]) {
+    const s = f.querySelector('.sheen');
+    s.style.background = 'linear-gradient(105deg, transparent 20%, rgba(255,255,255,.05) 38%, rgba(255,255,255,.22) 50%, rgba(255,255,255,.05) 62%, transparent 80%)';
+    s.style.backgroundSize = '250% 100%';
+    anims.push(s.animate(kf(t => ({opacity: 0.9 * peak(prog(t)), backgroundPosition: (100 - 100 * prog(t)) + '% 0'})), {duration: dur, easing: ease, fill: 'forwards'}));
   }
-  const anim = leaf.animate(frames, {duration: dur, easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'forwards'});
-  const frontShade = leaf.querySelector('.front .shade');
-  const backShade = leaf.querySelector('.back .shade');
-  const grad = (side) => 'linear-gradient(to ' + side + ', rgba(0,0,0,.55), rgba(0,0,0,.12) 45%, rgba(255,255,255,.06) 80%, rgba(255,255,255,.12))';
-  frontShade.style.background = grad(dir > 0 || single ? 'right' : 'left');
-  backShade.style.background = grad(dir > 0 || single ? 'left' : 'right');
-  frontShade.animate([{opacity:0},{opacity:.9}], {duration: dur, easing:'ease-in', fill:'forwards'});
-  backShade.animate([{opacity:.9},{opacity:0}], {duration: dur, easing:'ease-out', fill:'forwards'});
-  if (underShade) underShade.animate([{opacity:.55},{opacity:0}], {duration: dur, easing:'ease-out', fill:'forwards'});
+  // cast shadows on the stationary pages: strongest when the leaf stands upright (~90deg)
+  anims.push(revealShade.animate(kf(t => ({opacity: (single && !fwd) ? 0.75 * peak(prog(t)) + 0.0 : 0.8 * Math.sin(Math.PI * Math.min(1, prog(t) * 1.0)) * (prog(t) < 0.5 ? 1 : (1 - prog(t)) * 2) , transform: 'scaleX(' + (0.35 + 0.65 * peak(prog(t))) + ')'})), {duration: dur, easing: ease, fill: 'forwards'}));
+  if (!single) anims.push(landShade.animate(kf(t => ({opacity: 0.7 * Math.max(0, (prog(t) - 0.5) * 2) * peak(prog(t)) * 2 * 0.5 + 0.0, transform: 'scaleX(' + (0.35 + 0.65 * peak(prog(t))) + ')'})), {duration: dur, easing: ease, fill: 'forwards'}));
 
-  anim.onfinish = () => {
-    page = target;
+  const finishTurn = () => {
+    if (!animating) return;
     animating = false;
+    current = null;
+    page = target;
     render();
+    if (queuedDir) { const q = queuedDir; queuedDir = 0; turn(q); }
   };
+  anim.onfinish = finishTurn;
+  anim.oncancel = finishTurn;
+  current = {anim, target};
 }
-function shadeEl(left, top, w, h, from) {
+function shadowEl(left, w, h, from, kind) {
   const d = document.createElement('div');
-  d.className = 'under-shade';
-  d.style.left = left + 'px'; d.style.top = top + 'px'; d.style.width = w + 'px'; d.style.height = h + 'px';
-  d.style.background = 'linear-gradient(to ' + (from === 'left' ? 'right' : 'left') + ', rgba(0,0,0,.6), transparent 70%)';
+  d.className = 'cast-shadow';
+  d.style.top = '0px'; d.style.height = h + 'px';
+  // shadow hugs the spine and stretches outward under the lifted leaf
+  const wide = w * 0.7;
+  d.style.width = wide + 'px';
+  if (from === 'left') { d.style.left = left + 'px'; d.style.transformOrigin = 'left center'; }
+  else { d.style.left = (left + w - wide) + 'px'; d.style.transformOrigin = 'right center'; }
+  d.style.background = 'linear-gradient(to ' + (from === 'left' ? 'right' : 'left') + ', rgba(0,0,0,.72) 0%, rgba(0,0,0,.42) 35%, rgba(0,0,0,.12) 75%, rgba(0,0,0,0) 100%)';
+  d.dataset.kind = kind;
   return d;
 }
 function sizePages(pw, ph) {
