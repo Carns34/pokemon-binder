@@ -2,7 +2,8 @@
 """Regenerate data.json for the virtual Pokémon binder from collection.csv + display_names.json.
 
 Usage:  python3 build_data.py
-Reads:  ../collection.csv (dex,name,status,source) and ../binder/display_names.json
+Reads:  ../collection.csv (dex,name,status,source), ../binder/display_names.json,
+        ../cards.json + ../cards/<dex>.webp (exact TCG card scans, optional)
 Writes: data.json next to this script (only owned/missing status + display names; read-only site data).
 """
 import csv, json, os, sys, time
@@ -12,6 +13,9 @@ CSV = os.path.join(HERE, "..", "collection.csv")
 NAMES = os.path.join(HERE, "..", "binder", "display_names.json")
 OUT = os.path.join(HERE, "data.json")
 TOTAL = 1025
+CARDS_JSON = os.path.join(HERE, "..", "cards.json")
+CARDS_DIR = os.path.join(HERE, "..", "cards")
+SITE_CARDS = os.path.join(HERE, "cards")
 SPECIAL = {611: {"style": "halfway", "note": "Korean card — wants English copy"}}
 
 def main():
@@ -32,11 +36,25 @@ def main():
     missing_dex = [d for d in range(1, TOTAL + 1) if d not in by_dex]
     if missing_dex or len(by_dex) != TOTAL:
         sys.exit(f"expected #{1}-#{TOTAL}; missing rows: {missing_dex}")
+    # exact TCG card images: include only cards whose optimized image exists in site/cards/
+    cards = {}
+    if os.path.exists(CARDS_JSON):
+        with open(CARDS_JSON, encoding="utf-8") as f:
+            for k, v in json.load(f).items():
+                d = int(k)
+                if v.get("card_id") and os.path.exists(os.path.join(SITE_CARDS, f"{d}.webp")):
+                    cards[d] = v
     entries = []
     for d in range(1, TOTAL + 1):
         e = {"n": d, "name": names.get(d) or f"#{d}", "owned": by_dex[d] == "owned"}
         if d in SPECIAL and e["owned"]:
             e.update(SPECIAL[d])
+        c = cards.get(d)
+        if c and e["owned"] and e.get("style") != "halfway":
+            e["card"] = f"cards/{d}.webp"
+            e["code"] = c.get("code")
+            if c.get("set_name"):
+                e["set"] = c["set_name"]
         entries.append(e)
     owned = sum(e["owned"] for e in entries)
     data = {"title": "Pokémon National Pokédex Binder", "total": TOTAL, "owned": owned,
@@ -45,7 +63,7 @@ def main():
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     os.replace(tmp, OUT)
-    print(f"data.json: {TOTAL} entries, {owned} owned, {TOTAL - owned} missing ({time.time() - t0:.3f}s)")
+    print(f"data.json: {TOTAL} entries, {owned} owned, {TOTAL - owned} missing, {sum(1 for e in entries if 'card' in e)} with TCG card images ({time.time() - t0:.3f}s)")
 
 if __name__ == "__main__":
     main()

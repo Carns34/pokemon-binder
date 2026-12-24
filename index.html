@@ -110,6 +110,12 @@ h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px;white-space:nowra
 .card .nm{font-weight:800;text-align:center;line-height:1.05;padding:1% 3% 0;overflow-wrap:anywhere}
 .card .num{text-align:center;font-weight:700;line-height:1.1;padding-bottom:3%}
 
+/* exact TCG card in the pocket */
+.slot.tcg{padding:2.2%;background:linear-gradient(160deg,#070709,#0d0d10)}
+.slot.tcg::after{background:linear-gradient(115deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,.025) 26%,transparent 42%)}
+.slot.tcg .tcgimg{position:absolute;inset:2.2%;width:95.6%;height:95.6%;object-fit:contain;display:block;
+  border-radius:4.5% / 3.2%;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
+
 /* missing = white printed placeholder */
 .card.missing{background:#fbfbfa;color:#0b0b0b;box-shadow:0 1px 2px rgba(0,0,0,.6)}
 .card.missing .nm{font-size:calc(11.5 * var(--cu));padding-top:2%}
@@ -286,10 +292,14 @@ function slotHTML(n, eager) {
   const m = MON[n - 1];
   if (!m) return '<div class="slot empty" aria-hidden="true"></div>';
   const half = m.style === 'halfway';
-  const cls = m.owned ? (half ? 'owned halfway' : 'owned') : 'missing';
+  const tcg = m.owned && !half && !!m.card;
+  const cls = tcg ? 'owned tcg' : m.owned ? (half ? 'owned halfway' : 'owned') : 'missing';
   const name = esc(m.name);
   let inner;
-  if (m.owned) {
+  if (tcg) {
+    // exact TCG card tucked into the binder sleeve: the card itself, nothing overlaid
+    inner = '<img class="tcgimg" src="' + esc(m.card) + '" alt="' + name + ' card' + (m.code ? ' ' + esc(m.code) : '') + '" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async" draggable="false">';
+  } else if (m.owned) {
     inner = '<span class="ownedtag">' + (half ? 'Halfway' : 'Owned') + '</span>' +
             '<span class="badge" aria-hidden="true">' + (half ? '½' : '✓') + '</span>' +
             '<div class="art"><img src="art/' + n + '.webp" alt="' + name + '" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async" draggable="false"></div>' +
@@ -301,7 +311,7 @@ function slotHTML(n, eager) {
             '<div class="nm">' + name + '</div>' +
             '<div class="num">' + n + '/' + TOTAL + '</div>';
   }
-  const label = '#' + n + ' ' + m.name + ', ' + (half ? 'owned (Korean card, wants English copy)' : m.owned ? 'owned' : 'missing');
+  const label = '#' + n + ' ' + m.name + ', ' + (tcg ? 'owned' + (m.code ? ' (card ' + m.code + (m.set ? ', ' + m.set : '') + ')' : '') : half ? 'owned (Korean card, wants English copy)' : m.owned ? 'owned' : 'missing');
   return '<div class="slot ' + cls + '" data-n="' + n + '" role="img" aria-label="' + esc(label) + '"><div class="card ' + cls + '">' + inner + '</div></div>';
 }
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
