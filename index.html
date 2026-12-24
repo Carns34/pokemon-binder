@@ -14,6 +14,7 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111'/%3E%3Ccircle cx='32' cy='32' r='24' fill='%23fff' stroke='%23222' stroke-width='3'/%3E%3Cpath d='M8 32a24 24 0 0 1 48 0z' fill='%23e3352d'/%3E%3Cpath d='M8 32h48' stroke='%23222' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23fff' stroke='%23222' stroke-width='3'/%3E%3C/svg%3E">
 <style>
 :root{
+  --cu:1px;
   --bg:#0d0d0f; --panel:#17171b; --line:#2a2a31; --text:#ececf1; --muted:#a3a3ad;
   --gold:#e8c15a; --amber:#f0a431; --owned:#3fbf7f;
   --card-font:"Trebuchet MS","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
@@ -75,7 +76,7 @@ h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px;white-space:nowra
 
 /* ---------- stage ---------- */
 .stage{flex:1 1 auto;position:relative;display:flex;align-items:center;justify-content:center;min-height:0;padding:10px 64px 8px;perspective:2000px}
-.binder{position:relative;display:flex;transform-style:preserve-3d}
+.binder{position:relative;display:flex}
 .page{
   position:relative; background:
     radial-gradient(140% 100% at 50% 0%,rgba(255,255,255,.05),transparent 55%),
@@ -95,7 +96,7 @@ h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px;white-space:nowra
 /* pockets */
 .slot{position:relative;border-radius:4px;background:linear-gradient(160deg,#0b0b0d,#101013);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.07), inset 0 2px 6px rgba(0,0,0,.8);
-  padding:3.5%; min-width:0; min-height:0; container-type:size;
+  padding:3.5%; min-width:0; min-height:0;
 }
 .slot.empty{background:linear-gradient(160deg,#0c0c0e,#0f0f11)}
 .slot::after{ /* plastic sleeve shine */
@@ -103,7 +104,7 @@ h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px;white-space:nowra
   background:linear-gradient(115deg,rgba(255,255,255,.07) 0%,rgba(255,255,255,.015) 28%,transparent 45%);
 }
 .card{position:absolute;inset:3.5%;border-radius:3px;overflow:hidden;display:flex;flex-direction:column;
-  font-family:var(--card-font);container-type:size;}
+  font-family:var(--card-font);}
 .card .art{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:4% 6% 0}
 .card img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 .card .nm{font-weight:800;text-align:center;line-height:1.05;padding:1% 3% 0;overflow-wrap:anywhere}
@@ -111,42 +112,42 @@ h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px;white-space:nowra
 
 /* missing = white printed placeholder */
 .card.missing{background:#fbfbfa;color:#0b0b0b;box-shadow:0 1px 2px rgba(0,0,0,.6)}
-.card.missing .nm{font-size:11.5cqw;padding-top:2%}
-.card.missing .num{font-size:10.5cqw}
+.card.missing .nm{font-size:calc(11.5 * var(--cu));padding-top:2%}
+.card.missing .num{font-size:calc(10.5 * var(--cu))}
 
 /* owned = dark collector card with foil border */
 .card.owned{
   color:#f4f1e6;
   background:
     radial-gradient(120% 80% at 50% 30%,#2b3142 0%,#1a1d27 55%,#10121a 100%);
-  border:max(1.5px,0.9cqw) solid transparent;
+  border:max(1.5px,calc(0.9 * var(--cu))) solid transparent;
   background-clip:padding-box;
-  box-shadow:0 0 0 max(1.5px,0.9cqw) #d8b65a, 0 0 0 max(2.5px,1.5cqw) #6d5a25, 0 1px 3px rgba(0,0,0,.7), inset 0 0 12px rgba(216,182,90,.18);
+  box-shadow:0 0 0 max(1.5px,calc(0.9 * var(--cu))) #d8b65a, 0 0 0 max(2.5px,calc(1.5 * var(--cu))) #6d5a25, 0 1px 3px rgba(0,0,0,.7), inset 0 0 12px rgba(216,182,90,.18);
 }
 .card.owned::before{ /* foil sheen */
   content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(125deg,transparent 30%,rgba(255,255,255,.10) 42%,rgba(150,200,255,.10) 48%,rgba(255,190,230,.08) 54%,transparent 66%);
 }
 .card.owned .art{background:radial-gradient(circle at 50% 55%,rgba(255,255,255,.07),transparent 65%)}
-.card.owned .nm{font-size:10.5cqw;color:#fff;text-shadow:0 1px 1px #000}
-.card.owned .num{font-size:8.6cqw;color:#e8c979;font-weight:700}
-.badge{position:absolute;top:3.5%;right:3.5%;width:15cqw;height:15cqw;border-radius:50%;
+.card.owned .nm{font-size:calc(10.5 * var(--cu));color:#fff;text-shadow:0 1px 1px #000}
+.card.owned .num{font-size:calc(8.6 * var(--cu));color:#e8c979;font-weight:700}
+.badge{position:absolute;top:3.5%;right:3.5%;width:calc(15 * var(--cu));height:calc(15 * var(--cu));border-radius:50%;
   background:linear-gradient(160deg,#5fe39a,#24995c);color:#062a16;display:flex;align-items:center;justify-content:center;
-  font-weight:900;font-size:10cqw;box-shadow:0 1px 2px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.35);z-index:2}
-.ownedtag{position:absolute;top:3.5%;left:3.5%;font-size:6.4cqw;font-weight:800;letter-spacing:.6px;color:#1a1405;
+  font-weight:900;font-size:calc(10 * var(--cu));box-shadow:0 1px 2px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.35);z-index:2}
+.ownedtag{position:absolute;top:3.5%;left:3.5%;font-size:calc(6.4 * var(--cu));font-weight:800;letter-spacing:.6px;color:#1a1405;
   background:linear-gradient(160deg,#f3d98a,#c9a13f);border-radius:2px;padding:1% 3.5%;z-index:2;text-transform:uppercase}
 
 /* halfway (Fraxure) */
 .card.halfway{
   color:#fff4dc;
   background:radial-gradient(120% 80% at 50% 30%,#4a3413 0%,#2c1f0b 55%,#1a1207 100%);
-  box-shadow:0 0 0 max(1.5px,0.9cqw) #f0a431, 0 0 0 max(2.5px,1.6cqw) #7a4d0c, 0 1px 3px rgba(0,0,0,.7);
-  outline:max(1px,.5cqw) dashed rgba(255,214,130,.85); outline-offset:max(-3px,-1.8cqw);
+  box-shadow:0 0 0 max(1.5px,calc(0.9 * var(--cu))) #f0a431, 0 0 0 max(2.5px,calc(1.6 * var(--cu))) #7a4d0c, 0 1px 3px rgba(0,0,0,.7);
+  outline:max(1px,calc(.5 * var(--cu))) dashed rgba(255,214,130,.85); outline-offset:max(-3px,-calc(1.8 * var(--cu)));
 }
 .card.halfway .num{color:#ffc866}
 .card.halfway .ownedtag{background:linear-gradient(160deg,#ffd27a,#e08f1c);color:#2a1700}
 .card.halfway .badge{background:linear-gradient(90deg,#5fe39a 0 50%,#f0a431 50% 100%);color:#1d1200}
-.card.halfway .note{font-size:7.6cqw;text-align:center;color:#ffdca0;font-weight:700;line-height:1.1;padding:0 3% 3.5%}
+.card.halfway .note{font-size:calc(7.6 * var(--cu));text-align:center;color:#ffdca0;font-weight:700;line-height:1.1;padding:0 3% 3.5%}
 .card.halfway .num{padding-bottom:.5%}
 
 /* filter dimming */
@@ -177,23 +178,24 @@ h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px;white-space:nowra
 .edge:disabled{cursor:default}.edge:disabled span{opacity:.25}
 .edge.prev{left:4px}.edge.next{right:4px}
 
-/* ---------- 3D turning leaf ---------- */
-.leaf{position:absolute;top:0;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;z-index:10;will-change:transform;pointer-events:none}
-.leaf .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:#141417}
+/* ---------- 3D turning leaf (single flat element, no preserve-3d / backface-visibility) ---------- */
+.leaf{position:absolute;top:0;z-index:10;pointer-events:none;transform-origin:left center;-webkit-transform-origin:left center;
+  -webkit-transform-style:flat;transform-style:flat;will-change:transform}
+.leaf .face{position:absolute;inset:0;overflow:hidden;background:#141417;
+  box-shadow:0 10px 28px rgba(0,0,0,.55)}
 .leaf .face .page{width:100%!important;height:100%!important;border-radius:0;box-shadow:none!important}
-.leaf .back{-webkit-transform:rotateY(180deg);transform:rotateY(180deg)}
-.leaf .face .shade,.leaf .face .sheen,.leaf .face .edge{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:8}
-.leaf .face .edge{inset:auto;top:0;bottom:0;width:3px;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(210,210,220,.55),rgba(0,0,0,.6));opacity:1}
-.leaf.next .face .edge,.leaf.mnext .face.front .edge,.leaf.mprev .face.back .edge{right:0}
-.leaf.prev .face .edge,.leaf.mnext .face.back .edge,.leaf.mprev .face.front .edge{left:0}
-.leaf.next,.leaf.mnext,.leaf.mprev{transform-origin:left center}
-.leaf.prev{transform-origin:right center}
+.leaf .face .shade,.leaf .face .sheen{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:8}
+.leaf .face .edge{position:absolute;top:0;bottom:0;width:5px;pointer-events:none;z-index:9;opacity:1;
+  background:linear-gradient(90deg,rgba(255,255,255,.15),#f2f2f6 35%,#bfc1c9 65%,rgba(40,40,46,.9));
+  box-shadow:0 0 6px rgba(255,255,255,.35)}
+.leaf.next .face.front .edge,.leaf.prev .face.back .edge,.leaf.mnext .face .edge,.leaf.mprev .face .edge{right:0}
+.leaf.next .face.back .edge,.leaf.prev .face.front .edge{left:0}
 .leaf .cast{position:absolute;top:0;bottom:0;width:60%;pointer-events:none;opacity:0;z-index:9}
 .under-shade,.cast-shadow{position:absolute;top:0;pointer-events:none;z-index:5;opacity:0}
 .cast-shadow{z-index:9}
 /* rings and spine stay visible above the turning leaf */
-.spine{z-index:12;-webkit-transform:translateX(-50%) translateZ(40px);transform:translateX(-50%) translateZ(40px)}
-.ring{z-index:13;-webkit-transform:translateX(-50%) translateZ(40px);transform:translateX(-50%) translateZ(40px)}
+.spine{z-index:12;transform:translateX(-50%)}
+.ring{z-index:13;transform:translateX(-50%)}
 
 /* list views (Missing / Owned on small screens) */
 .listwrap{display:none;position:absolute;inset:0;overflow:auto;padding:12px 12px 24px;-webkit-overflow-scrolling:touch}
@@ -340,6 +342,14 @@ function sizeBinder() {
   binder.style.setProperty('--pw', pw + 'px');
   binder.querySelectorAll('.page').forEach(pg => { pg.style.width = pw + 'px'; pg.style.height = ph + 'px'; });
   binder.dataset.pw = pw; binder.dataset.ph = ph;
+  setCardUnit();
+}
+// 1% of a card's width (replaces the former cqw container units, so no CSS containment is needed)
+function setCardUnit() {
+  const c = document.querySelector(document.body.classList.contains('listmode') ? '.listgrid .card' : '#binder .card');
+  if (!c) return;
+  const w = c.offsetWidth;   // layout width, unaffected by transforms
+  if (w > 0) document.documentElement.style.setProperty('--cu', (w / 100) + 'px');
 }
 
 function render() {
@@ -382,13 +392,24 @@ let current = null;      // active turn: {finish}
 let queuedDir = 0;       // rapid click: remember the latest requested direction
 
 // Page turns always animate (the turning-page effect is a requested feature,
-// so prefers-reduced-motion does not disable it). Driven by requestAnimationFrame
-// with inline transforms for consistent rendering on iOS Safari / WebKit.
-const TURN_DUR_SPREAD = 720, TURN_DUR_SINGLE = 560;
-const MOBILE_MAX_ANGLE = 110;   // mobile leaf folds up to ~edge-on and lifts away, staying on screen
+// so prefers-reduced-motion does not disable it).
+//
+// iOS Safari / WebKit friendly design: the turning leaf is a SINGLE FLAT element.
+// It does not use transform-style: preserve-3d or backface-visibility at all, and the
+// cards inside it use no CSS containment (container-type), because WebKit can flatten or
+// drop 3D layers that combine those. Perspective comes from perspective() inside the
+// leaf's own transform, driven by requestAnimationFrame.
+//  - desktop spread, forward: first half the right page lifts 0 -> -90deg around the spine
+//    (hinge left); at edge-on the leaf moves to the left side and the other face is shown,
+//    swinging +90 -> 0deg down onto the left page (hinge right). Backward is mirrored.
+//  - mobile: hinge left, forward 0 -> -105deg (fading out as it nears edge-on),
+//    backward -105 -> 0deg (swinging in and landing flat).
+const TURN_DUR_SPREAD = 680, TURN_DUR_SINGLE = 580;
+const MOBILE_MAX_ANGLE = 105;
 
 const setT = (el, v) => { el.style.transform = v; el.style.webkitTransform = v; };
-const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const setOrigin = (el, v) => { el.style.transformOrigin = v; el.style.webkitTransformOrigin = v; };
+const easeInOut = (t) => 0.5 - 0.5 * Math.cos(Math.PI * t);   // sine ease-in-out
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
 function turn(dir) {
@@ -411,109 +432,115 @@ function turn(dir) {
   leaf.style.width = pw + 'px';
   const extras = '<div class="shade"></div><div class="sheen"></div><div class="edge"></div>';
   const face = (cls, html) => '<div class="face ' + cls + '">' + html + extras + '</div>';
+  const tmpDiv = document.createElement('div');
 
   if (!single) {
-    // spread: the leaf is one page wide, hinged on the center spine
     if (fwd) {
       leaf.style.left = pw + 'px';
-      // front = outgoing right page; back = incoming left page of the next spread
+      // face A = outgoing right page; face B = incoming left page of the next spread
       leaf.innerHTML = face('front', pageHTML(page + 1, 'right', true)) + face('back', pageHTML(target, 'left', true));
       // the next right page is already lying underneath the lifting leaf
-      const rp = binder.querySelector('.page.right');
-      const tmp = document.createElement('div'); tmp.innerHTML = pageHTML(target + 1, 'right', true);
-      rp.replaceWith(tmp.firstChild);
+      tmpDiv.innerHTML = pageHTML(target + 1, 'right', true);
+      binder.querySelector('.page.right').replaceWith(tmpDiv.firstChild);
     } else {
       leaf.style.left = '0px';
+      // face A = outgoing left page; face B = incoming right page of the previous spread
       leaf.innerHTML = face('front', pageHTML(page, 'left', true)) + face('back', pageHTML(target + 1, 'right', true));
-      const lp = binder.querySelector('.page.left');
-      const tmp = document.createElement('div'); tmp.innerHTML = pageHTML(target, 'left', true);
-      lp.replaceWith(tmp.firstChild);
+      tmpDiv.innerHTML = pageHTML(target, 'left', true);
+      binder.querySelector('.page.left').replaceWith(tmpDiv.firstChild);
     }
   } else {
     leaf.style.left = '0px';
     if (fwd) {
-      // current page lifts from its right edge and folds toward the left spine, revealing the next page underneath
-      leaf.innerHTML = face('front', pageHTML(page, 'single', true)) + face('back', pageHTML(page, 'single', true));
+      // current page lifts from its right edge and folds toward the left, revealing the next page underneath
+      leaf.innerHTML = face('front', pageHTML(page, 'single', true));
       binder.innerHTML = pageHTML(target, 'single', true);
     } else {
       // previous page swings in from the left, folded up, and lands flat on top of the current page
-      leaf.innerHTML = face('front', pageHTML(target, 'single', true)) + face('back', pageHTML(target, 'single', true));
+      leaf.innerHTML = face('front', pageHTML(target, 'single', true));
     }
   }
   sizePages(pw, ph);
   binder.appendChild(leaf);
 
-  // cast shadow on the stationary page underneath
-  let shade;
+  // cast shadows on the stationary pages
+  let shade, landShade = null;
   if (!single) {
-    const revealLeft = fwd ? pw : 0;
-    shade = shadowEl(revealLeft, pw, ph, fwd ? 'right' : 'left', 'reveal');
+    shade = shadowEl(fwd ? pw : 0, pw, ph, fwd ? 'right' : 'left', 'reveal');
     binder.appendChild(shade);
-    var landShade = shadowEl(fwd ? 0 : pw, pw, ph, fwd ? 'left' : 'right', 'land');
+    landShade = shadowEl(fwd ? 0 : pw, pw, ph, fwd ? 'left' : 'right', 'land');
     binder.appendChild(landShade);
   } else {
     shade = shadowEl(0, pw, ph, 'left', 'reveal');
     binder.appendChild(shade);
   }
 
-  const front = leaf.querySelector('.front'), back = leaf.querySelector('.back');
-  const frontShade = front.querySelector('.shade'), backShade = back.querySelector('.shade');
-  const frontSheen = front.querySelector('.sheen'), backSheen = back.querySelector('.sheen');
-  const freeFront = (!single && !fwd) ? 'left' : 'right';
-  const freeBack = freeFront === 'right' ? 'left' : 'right';
-  frontShade.style.background = 'linear-gradient(to ' + freeFront + ', rgba(0,0,0,0) 0%, rgba(0,0,0,.25) 55%, rgba(0,0,0,.62) 100%)';
-  backShade.style.background = 'linear-gradient(to ' + freeBack + ', rgba(0,0,0,0) 0%, rgba(0,0,0,.25) 55%, rgba(0,0,0,.62) 100%)';
-  for (const s of [frontSheen, backSheen]) {
-    s.style.background = 'linear-gradient(105deg, transparent 20%, rgba(255,255,255,.05) 38%, rgba(255,255,255,.22) 50%, rgba(255,255,255,.05) 62%, transparent 80%)';
+  const faceA = leaf.querySelector('.front'), faceB = leaf.querySelector('.back');
+  const shadeA = faceA.querySelector('.shade'), sheenA = faceA.querySelector('.sheen');
+  const shadeB = faceB ? faceB.querySelector('.shade') : null, sheenB = faceB ? faceB.querySelector('.sheen') : null;
+  // free edge = the edge that lifts (opposite the hinge)
+  const freeA = (!single && !fwd) ? 'left' : 'right';
+  const freeB = freeA === 'right' ? 'left' : 'right';
+  shadeA.style.background = 'linear-gradient(to ' + freeA + ', rgba(0,0,0,0) 0%, rgba(0,0,0,.28) 50%, rgba(0,0,0,.7) 100%)';
+  if (shadeB) shadeB.style.background = 'linear-gradient(to ' + freeB + ', rgba(0,0,0,0) 0%, rgba(0,0,0,.28) 50%, rgba(0,0,0,.7) 100%)';
+  for (const s of [sheenA, sheenB]) {
+    if (!s) continue;
+    s.style.background = 'linear-gradient(105deg, transparent 20%, rgba(255,255,255,.06) 38%, rgba(255,255,255,.26) 50%, rgba(255,255,255,.06) 62%, transparent 80%)';
     s.style.backgroundSize = '250% 100%';
   }
+  if (faceB) faceB.style.display = 'none';
+  faceA.style.display = 'block';
 
   const dur = single ? TURN_DUR_SINGLE : TURN_DUR_SPREAD;
-  // angle endpoints
-  let a0, a1;
-  if (!single) { a0 = 0; a1 = fwd ? -180 : 180; }
-  else if (fwd) { a0 = 0; a1 = -MOBILE_MAX_ANGLE; }
-  else { a0 = -MOBILE_MAX_ANGLE; a1 = 0; }
-
   let start = null, raf = 0, done = false;
+  let secondHalf = false;
 
-  function frame(angle) {
-    const abs = Math.abs(angle);
-    setT(leaf, 'perspective(1800px) rotateY(' + angle.toFixed(3) + 'deg)');
-    // explicit face switching (in addition to backface-visibility) so Safari never mis-composites
-    const showBack = abs >= 90;
-    front.style.visibility = showBack ? 'hidden' : 'visible';
-    back.style.visibility = showBack ? 'visible' : 'hidden';
-
+  function frame(p) {   // p: 0 = start of turn, 1 = end of turn
     if (!single) {
-      // q: 0 = lying on the starting side, 1 = landed on the other side
-      const q = clamp01(abs / 180);
-      const peak = Math.sin(Math.PI * q);
-      frontShade.style.opacity = (0.85 * Math.pow(q, 1.3)).toFixed(3);
-      backShade.style.opacity = (0.85 * Math.pow(1 - q, 1.3)).toFixed(3);
-      for (const s of [frontSheen, backSheen]) {
-        s.style.opacity = (0.9 * peak).toFixed(3);
-        s.style.backgroundPosition = (100 - 100 * q) + '% 0';
+      const theta = 180 * p;                 // overall fold angle 0 -> 180
+      const peak = Math.sin(Math.PI * p);
+      let shown, shownShade, shownSheen, ang;
+      if (theta < 90) {
+        // first half: leaf on its starting side
+        if (secondHalf) { secondHalf = false; faceB.style.display = 'none'; faceA.style.display = 'block'; }
+        leaf.style.left = (fwd ? pw : 0) + 'px';
+        setOrigin(leaf, fwd ? 'left center' : 'right center');
+        ang = fwd ? -theta : theta;
+        shown = faceA; shownShade = shadeA; shownSheen = sheenA;
+      } else {
+        // second half: leaf on the destination side, other face showing, swinging down flat
+        if (!secondHalf) { secondHalf = true; faceA.style.display = 'none'; faceB.style.display = 'block'; }
+        leaf.style.left = (fwd ? 0 : pw) + 'px';
+        setOrigin(leaf, fwd ? 'right center' : 'left center');
+        ang = fwd ? (180 - theta) : -(180 - theta);
+        shown = faceB; shownShade = shadeB; shownSheen = sheenB;
       }
-      // shadow on the page being revealed: grows as the leaf lifts, gone by the time it stands upright
-      shade.style.opacity = (0.8 * (q < 0.5 ? Math.sin(Math.PI * q) : 0)).toFixed(3);
-      setT(shade, 'scaleX(' + (0.35 + 0.65 * peak).toFixed(3) + ')');
-      // shadow on the page being covered: appears after the leaf passes upright
-      landShade.style.opacity = (0.7 * (q > 0.5 ? Math.sin(Math.PI * q) : 0)).toFixed(3);
-      setT(landShade, 'scaleX(' + (0.35 + 0.65 * peak).toFixed(3) + ')');
+      setT(leaf, 'perspective(1600px) rotateY(' + ang.toFixed(3) + 'deg)');
+      // shading of the sheet: darkest when standing near edge-on
+      shownShade.style.opacity = (0.9 * Math.pow(peak, 0.9)).toFixed(3);
+      shownSheen.style.opacity = (0.95 * peak).toFixed(3);
+      shownSheen.style.backgroundPosition = (100 - 100 * p) + '% 0';
+      // shadow on the page being revealed: strongest mid-lift, gone by the time the leaf stands upright
+      shade.style.opacity = (0.85 * (p < 0.5 ? Math.sin(2 * Math.PI * p) : 0)).toFixed(3);
+      setT(shade, 'scaleX(' + (0.3 + 0.7 * Math.cos(Math.min(theta, 90) * Math.PI / 180)).toFixed(3) + ')');
+      // shadow on the page being covered: appears after the leaf passes upright, shrinks as it lands
+      landShade.style.opacity = (0.75 * (p > 0.5 ? Math.sin(2 * Math.PI * (p - 0.5)) : 0)).toFixed(3);
+      setT(landShade, 'scaleX(' + (0.3 + 0.7 * Math.cos(Math.max(0, 180 - theta) * Math.PI / 180)).toFixed(3) + ')');
     } else {
-      // mobile: lift = 0 flat on the page, 1 = folded up near edge-on
+      const abs = MOBILE_MAX_ANGLE * (fwd ? p : 1 - p);
+      setOrigin(leaf, 'left center');
+      setT(leaf, 'perspective(1200px) rotateY(' + (-abs).toFixed(3) + 'deg)');
       const lift = clamp01(abs / MOBILE_MAX_ANGLE);
-      // fade the leaf out as it lifts past ~75deg so it dissolves while still on screen
-      const fade = abs <= 72 ? 1 : clamp01(1 - (abs - 72) / (MOBILE_MAX_ANGLE - 72));
+      // fade out as the sheet nears edge-on so it never shows its mirrored back side
+      const fade = abs <= 68 ? 1 : clamp01(1 - (abs - 68) / 24);
       leaf.style.opacity = fade.toFixed(3);
-      frontShade.style.opacity = (0.8 * lift).toFixed(3);
-      frontSheen.style.opacity = (0.9 * Math.sin(Math.PI * Math.min(1, lift * 0.9))).toFixed(3);
-      frontSheen.style.backgroundPosition = (100 - 100 * lift) + '% 0';
-      // cast shadow on the page underneath: strongest mid-lift, shrinks away as the page clears / lands
-      shade.style.opacity = (0.75 * Math.sin(Math.PI * lift) * (fwd ? 1 : 1)).toFixed(3);
-      const w = 0.25 + 0.75 * Math.cos(Math.min(abs, 90) * Math.PI / 180);  // shadow narrows as page stands up
-      setT(shade, 'scaleX(' + Math.max(0.15, w).toFixed(3) + ')');
+      shadeA.style.opacity = (0.85 * Math.pow(lift, 0.8)).toFixed(3);
+      sheenA.style.opacity = (0.95 * Math.sin(Math.PI * Math.min(1, lift * 0.95))).toFixed(3);
+      sheenA.style.backgroundPosition = (100 - 100 * lift) + '% 0';
+      // cast shadow on the page underneath, shrinking as the sheet clears / lands
+      shade.style.opacity = (0.8 * Math.sin(Math.PI * lift)).toFixed(3);
+      const w = 0.2 + 0.8 * Math.cos(Math.min(abs, 90) * Math.PI / 180);
+      setT(shade, 'scaleX(' + Math.max(0.12, w).toFixed(3) + ')');
     }
   }
 
@@ -532,12 +559,11 @@ function turn(dir) {
     if (done) return;
     if (start == null) start = now;
     const t = clamp01((now - start) / dur);
-    const e = easeInOut(t);
-    frame(a0 + (a1 - a0) * e);
+    frame(easeInOut(t));
     if (t < 1) raf = requestAnimationFrame(tick);
     else finish();
   }
-  frame(a0);
+  frame(0);
   raf = requestAnimationFrame(tick);
   current = {finish};
   // safety: if rAF stalls (background tab), finish anyway
@@ -575,6 +601,7 @@ function renderList() {
   const items = MON.filter(m => m.owned === wantOwned);
   $('listhead').textContent = (wantOwned ? 'Owned' : 'Missing') + ': ' + items.length + ' Pokémon · tap one to see it in the binder';
   $('listgrid').innerHTML = items.map(m => slotHTML(m.n, false).replace('<div class="slot ', '<div tabindex="0" data-jump="' + m.n + '" class="slot ')).join('');
+  setCardUnit();
 }
 function applyMode() {
   const listmode = single && filter !== 'all';
