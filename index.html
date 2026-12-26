@@ -563,7 +563,7 @@ details.setsec.unlogged .sortgrid{margin-top:8px}
 .sortnote{max-width:1240px;margin:0 auto 10px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid #33333c;color:var(--muted);font-size:13px}
 
 @media (prefers-reduced-motion:reduce){
-  .vcard,.vcard.tilting,.coverwrap .cover,.overlay,.drawer,.recent img{transition:none}
+  .vcard,.vcard.tilting,.coverwrap .cover,.overlay,.drawer,.recent img,.bg-img,.bg-scrim{transition:none}
   .vcard .holo,.vcard .glare{display:none}
 }
 
@@ -689,17 +689,41 @@ body[data-region="Paldea"]{--glow-a:#ef4444;--glow-b:#8b5cf6;--glow-c:#dc2626;--
 .edge:hover span{background:color-mix(in srgb, var(--region-accent) 28%, rgba(20,26,54,.7));border-color:color-mix(in srgb, var(--region-accent) 70%, #fff)}
 body.single .edge span{background:rgba(20,26,54,.6)}
 
-/* cover backdrop lets the colors through */
-.coverwrap{
-  background-color:#121833;
-  background-image:
-    radial-gradient(58% 52% at 8% 18%, color-mix(in srgb, var(--glow-a) 46%, transparent) 0%, transparent 70%),
-    radial-gradient(52% 48% at 92% 14%, color-mix(in srgb, var(--glow-b) 40%, transparent) 0%, transparent 70%),
-    radial-gradient(70% 60% at 50% 108%, color-mix(in srgb, var(--glow-c) 48%, transparent) 0%, transparent 72%),
-    linear-gradient(160deg,#18204a 0%,#121833 48%,#0e1330 100%);
+/* full-bleed cross-fading illustrated background layer */
+body::before{display:none}
+.bg-layer{
+  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  background:#0e1330;
 }
-.coverwrap::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.075' stroke-width='2.2'%3E%3Ccircle cx='45' cy='45' r='24'/%3E%3Cpath d='M21 45h17M52 45h17'/%3E%3Ccircle cx='45' cy='45' r='7'/%3E%3Ccircle cx='135' cy='135' r='24'/%3E%3Cpath d='M111 135h17M142 135h17'/%3E%3Ccircle cx='135' cy='135' r='7'/%3E%3C/g%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.04' stroke-width='1.6'%3E%3Ccircle cx='135' cy='45' r='11'/%3E%3Cpath d='M124 45h22'/%3E%3Ccircle cx='45' cy='135' r='11'/%3E%3Cpath d='M34 135h22'/%3E%3C/g%3E%3C/svg%3E");background-size:180px 180px}
-.coverstack{filter:drop-shadow(0 0 40px color-mix(in srgb, var(--glow-b) 30%, transparent))}
+.bg-img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center;
+  opacity:0;transition:opacity .8s ease;will-change:opacity;
+  transform:scale(1.01);
+}
+.bg-img.on{opacity:1}
+.bg-scrim{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(62% 72% at 50% 52%, rgba(10,14,28,.52) 0%, rgba(10,14,28,.36) 56%, rgba(10,14,28,.28) 100%),
+    linear-gradient(180deg, rgba(10,14,28,.48) 0%, rgba(10,14,28,.16) 24%, rgba(10,14,28,.14) 76%, rgba(10,14,28,.44) 100%);
+  transition:background .45s ease, backdrop-filter .45s ease;
+}
+body.cover .bg-scrim{
+  background:
+    radial-gradient(46% 66% at 50% 50%, rgba(10,14,28,.46) 0%, rgba(10,14,28,.22) 62%, rgba(10,14,28,.16) 100%),
+    linear-gradient(180deg, rgba(10,14,28,.38) 0%, rgba(10,14,28,.08) 22%, rgba(10,14,28,.08) 78%, rgba(10,14,28,.34) 100%);
+}
+body.sorted .bg-scrim, body.listmode .bg-scrim{
+  background:rgba(10,14,28,.72);
+  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+}
+
+/* cover backdrop lets the illustrated FireRed starter scene shine through */
+.coverwrap{background:transparent !important}
+.coverwrap::before{display:none}
+.coverstack{filter:drop-shadow(0 18px 42px rgba(0,0,0,.72)) drop-shadow(0 0 36px color-mix(in srgb, var(--glow-b) 28%, transparent))}
+.coverbar{background:rgba(12,16,34,.84);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 24px rgba(0,0,0,.5)}
 
 /* bottom bar */
 .bottombar{background:rgba(15,20,42,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid rgba(120,140,210,.2)}
@@ -728,6 +752,11 @@ body.single .edge span{background:rgba(20,26,54,.6)}
 </style>
 </head>
 <body>
+<div id="bgLayer" class="bg-layer" aria-hidden="true">
+  <img id="bgA" class="bg-img on" src="bg/cover-bg.webp" alt="" decoding="async" fetchpriority="high">
+  <img id="bgB" class="bg-img" alt="" decoding="async">
+  <div class="bg-scrim"></div>
+</div>
 <header class="toolbar">
   <div class="brand">
     <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#fff" stroke="#222" stroke-width="3"/><path d="M2 32a30 30 0 0 1 60 0z" fill="#e3352d"/><path d="M2 32h60" stroke="#222" stroke-width="4"/><circle cx="32" cy="32" r="9" fill="#fff" stroke="#222" stroke-width="4"/></svg>
@@ -1369,6 +1398,7 @@ function updateRegions() {
     if (pr && pr.from <= b && pr.to >= a) themeRegion = pr; else pinnedTheme = null;
   }
   if (themeRegion && document.body.dataset.region !== themeRegion.name) document.body.dataset.region = themeRegion.name;
+  if (bgReady && !coverShown) syncBackground();
   // keep the active region visible in the horizontally scrolling strip (mobile)
   const strip = $('regions');
   if (activeBtn && strip.scrollWidth > strip.clientWidth) {
@@ -1435,6 +1465,59 @@ function sizeCover() {
   c.style.width = Math.floor(cw) + 'px';
   c.style.height = Math.floor(ch) + 'px';
 }
+/* ---------- illustrated background cross-fade & lazy preload ---------- */
+const BG_REGIONS = ['kanto','johto','hoenn','sinnoh','unova','kalos','alola','galar','paldea'];
+const bgCache = new Set(['bg/cover-bg.webp']);
+let bgActive = 'bgA', bgCurrentUrl = 'bg/cover-bg.webp', bgSeq = 0, bgReady = false;
+function preloadBg(url) {
+  if (!url || bgCache.has(url)) return;
+  bgCache.add(url);
+  const im = new Image();
+  im.decoding = 'async';
+  im.src = url;
+}
+function setBgUrl(url) {
+  if (!url || url === bgCurrentUrl) return;
+  bgCurrentUrl = url;
+  const seq = ++bgSeq;
+  const apply = () => {
+    if (seq !== bgSeq) return;
+    const nextId = bgActive === 'bgA' ? 'bgB' : 'bgA';
+    const curEl = $(bgActive), nextEl = $(nextId);
+    if (!curEl || !nextEl) return;
+    nextEl.src = url;
+    // force a frame so CSS opacity transition always fires smoothly
+    requestAnimationFrame(() => {
+      if (seq !== bgSeq) return;
+      nextEl.classList.add('on');
+      curEl.classList.remove('on');
+      bgActive = nextId;
+    });
+  };
+  if (bgCache.has(url)) {
+    apply();
+  } else {
+    const loader = new Image();
+    loader.decoding = 'async';
+    loader.onload = () => { bgCache.add(url); apply(); };
+    loader.onerror = () => { apply(); };
+    loader.src = url;
+  }
+}
+function syncBackground() {
+  if (coverShown) {
+    setBgUrl('bg/cover-bg.webp');
+    setTimeout(() => preloadBg('bg/kanto.webp'), 600);
+    return;
+  }
+  const slug = (document.body.dataset.region || 'Kanto').toLowerCase();
+  const idx = BG_REGIONS.indexOf(slug);
+  const safeSlug = idx >= 0 ? BG_REGIONS[idx] : 'kanto';
+  setBgUrl('bg/' + safeSlug + '.webp');
+  if (idx > 0) preloadBg('bg/' + BG_REGIONS[idx - 1] + '.webp');
+  if (idx >= 0 && idx < BG_REGIONS.length - 1) preloadBg('bg/' + BG_REGIONS[idx + 1] + '.webp');
+}
+
 function showCover() {
   if (overlayOpen()) return;
   coverShown = true;
@@ -1442,6 +1525,7 @@ function showCover() {
   document.body.classList.add('cover');
   sizeCover();
   $('coverBtn').setAttribute('aria-pressed', 'true');
+  syncBackground();
   try { $('cover').focus({preventScroll: true}); } catch (e) {}
 }
 function hideCover() {
@@ -1451,6 +1535,7 @@ function hideCover() {
   document.body.classList.remove('cover');
   $('coverBtn').setAttribute('aria-pressed', 'false');
   sizeBinder();
+  syncBackground();
 }
 function openFromCover() { hideCover(); page = 1; render(); }
 $('cover').addEventListener('click', openFromCover);
@@ -2076,6 +2161,8 @@ fetch('data.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error('
     vp.hidden = false;
   }
   if (hashTarget()) applyHash(); else showCover();
+  bgReady = true;
+  syncBackground();
 }).catch(err => { $('progText').textContent = 'Could not load binder data.'; console.error(err); });
 })();
 </script>
