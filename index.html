@@ -750,6 +750,58 @@ body.cover .binder,body.cover .edge,body.cover .hint{display:none!important}
 .regrow .rb{background:rgba(255,255,255,.12)}
 .drawer .x{background:#222a4d;border-color:#3a4575}
 
+
+/* ---------- Lickitung tongue page scrubber ---------- */
+.lickwrap{flex:1 1 auto;min-width:0;display:flex;align-items:center;--p:0;--thumb:30px;--tongue:13px}
+.lickhead{flex:0 0 auto;width:46px;height:38px;margin-right:-7px;position:relative;z-index:2;overflow:visible;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));pointer-events:none}
+.licktrack{position:relative;flex:1 1 auto;min-width:0;height:34px}
+.lickchannel,.licktongue{position:absolute;top:50%;height:var(--tongue);margin-top:calc(var(--tongue) / -2);border-radius:999px;pointer-events:none}
+.lickchannel{left:0;right:0;background:linear-gradient(180deg,#0b1026 0%,#151c3c 55%,#1b2448 100%);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.65), inset 0 -1px 0 rgba(140,160,230,.18), 0 0 0 1px rgba(90,110,180,.28)}
+.licktongue{
+  left:0;
+  width:calc(var(--thumb) / 2 + var(--p) * (100% - var(--thumb)));
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.0) 0%, rgba(255,255,255,0) 100%),
+    linear-gradient(180deg,#ff9ac0 0%,#ff6b9d 46%,#e8477d 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 3px rgba(150,20,70,.35), 0 1px 3px rgba(0,0,0,.35);
+  transition:width .18s ease;
+}
+.licktongue::before{ /* darker center groove */
+  content:"";position:absolute;left:2px;right:6px;top:50%;height:2px;margin-top:-1px;border-radius:2px;
+  background:linear-gradient(90deg,rgba(170,30,80,.15),rgba(160,25,75,.55));
+}
+.licktongue::after{ /* glossy specular highlight */
+  content:"";position:absolute;left:3px;right:8px;top:2px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,rgba(255,255,255,.75),rgba(255,255,255,.25));
+}
+.lickcurl{position:absolute;top:50%;width:var(--thumb);height:var(--thumb);margin-top:calc(var(--thumb) / -2);
+  left:calc(var(--p) * (100% - var(--thumb)));pointer-events:none;z-index:3;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));transition:left .18s ease}
+.lickcurlart{display:block;width:100%;height:100%;transform:rotate(calc(var(--p) * 1080deg));transition:transform .25s ease;transform-origin:50% 50%}
+.licktrack input[type=range]{
+  position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:1;cursor:pointer;
+  -webkit-appearance:none;appearance:none;background:transparent;z-index:4;
+}
+.licktrack input[type=range]::-webkit-slider-runnable-track{height:100%;background:transparent;border:0}
+.licktrack input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:var(--thumb);height:34px;margin-top:0;
+  background:transparent;border:0;box-shadow:none;border-radius:50%;
+}
+.licktrack input[type=range]::-moz-range-track{height:100%;background:transparent;border:0}
+.licktrack input[type=range]::-moz-range-progress{background:transparent}
+.licktrack input[type=range]::-moz-range-thumb{width:var(--thumb);height:34px;background:transparent;border:0;box-shadow:none;border-radius:50%}
+.licktrack input[type=range]:focus{outline:none}
+.licktrack input[type=range]:focus-visible ~ .lickcurl,
+.licktrack:has(input:focus-visible) .lickcurl{outline:3px solid #ffe7a3;outline-offset:2px;border-radius:50%}
+.lickwrap.dragging .licktongue,.lickwrap.dragging .lickcurl{transition:none}
+body.single .lickwrap{--thumb:26px;--tongue:11px}
+body.single .lickhead{width:38px;height:32px;margin-right:-6px}
+body.single .licktrack{height:32px}
+@media (prefers-reduced-motion: reduce){
+  .licktongue,.lickcurl,.lickcurlart{transition:none}
+}
 </style>
 </head>
 <body>
@@ -825,7 +877,52 @@ body.cover .binder,body.cover .edge,body.cover .hint{display:none!important}
 <div class="bottombar" id="bottombar">
   <button class="btn" id="coverBtn" aria-label="Show the binder cover">📕 Cover</button>
   <div class="scrub">
-    <input type="range" id="scrubber" min="1" max="65" step="1" value="1" aria-label="Page scrubber">
+    <div class="lickwrap" id="lickwrap" style="--p:0">
+      <svg class="lickhead" viewBox="0 0 70 54" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="lickBody" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#ffb6d1"/><stop offset=".55" stop-color="#f58cb1"/><stop offset="1" stop-color="#d9658e"/></linearGradient>
+        <linearGradient id="lickBelly" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4c8"/><stop offset="1" stop-color="#f0d684"/></linearGradient>
+      </defs>
+      <!-- curled tail at the back -->
+      <path d="M13 36c-7 3-12-2-10-8 1.6-4.6 7.4-4.4 8-.6.4 2.4-2.2 3.6-3.6 2.2" fill="#ef86ad" stroke="#b84f78" stroke-width="1.3" stroke-linejoin="round"/>
+      <!-- body -->
+      <path d="M8 36c0-10 7-17 18-17h12c10 0 16 7 16 16 0 10-8 17-22 17S8 46 8 36z" fill="url(#lickBody)" stroke="#b84f78" stroke-width="1.4"/>
+      <!-- cream belly with stripes -->
+      <path d="M15 38c1-7 6-11 13-11s12 4 12 11-5 12-12 12-14-5-13-12z" fill="url(#lickBelly)" stroke="#d9b25a" stroke-width=".8"/>
+      <path d="M17 35.5c6 2.4 14 2.4 21 0M17.5 41c6 2.2 13 2.2 19.5 0" fill="none" stroke="#e0ad4e" stroke-width="1.7" stroke-linecap="round"/>
+      <!-- little arm -->
+      <ellipse cx="40" cy="36" rx="4.2" ry="3" fill="#f79abb" stroke="#b84f78" stroke-width="1" transform="rotate(-25 40 36)"/>
+      <!-- foot -->
+      <ellipse cx="30" cy="51" rx="6" ry="2.4" fill="#f3a0bf" stroke="#b84f78" stroke-width="1"/>
+      <!-- head, side profile facing right -->
+      <path d="M22 20C22 9 31 3 42 3c10 0 17 6 18 14 .4 3 2.5 4.5 5.5 5.2 2 .5 2.4 2.6.6 3.6l-4 2.2c-3 4.6-9 7.4-17 7.4C31 35.4 22 30 22 20z" fill="url(#lickBody)" stroke="#b84f78" stroke-width="1.4" stroke-linejoin="round"/>
+      <!-- cheek -->
+      <ellipse cx="47" cy="24" rx="4" ry="2.3" fill="#ff7aa6" opacity=".5"/>
+      <!-- eye -->
+      <ellipse cx="47.5" cy="13.5" rx="3.4" ry="4.2" fill="#1d1a22"/>
+      <circle cx="48.7" cy="12" r="1.45" fill="#fff"/>
+      <circle cx="46.5" cy="15.3" r=".75" fill="#fff" opacity=".7"/>
+      <!-- open mouth, centered at y=27 so it lines up with the tongue -->
+      <path d="M52 22.5c5-.6 10 .6 13.6 3.2.9.7.6 1.8-.5 2.2l-9.6 3.4c-2.4.8-4.6-.8-4.6-3.2z" fill="#7d2748" stroke="#b84f78" stroke-width="1" stroke-linejoin="round"/>
+      <path d="M55 29.6c3 .2 6-.6 8.4-2" fill="none" stroke="#ff9fbe" stroke-width="1.3" stroke-linecap="round"/>
+    </svg>
+      <div class="licktrack">
+        <div class="lickchannel" aria-hidden="true"></div>
+        <div class="licktongue" aria-hidden="true"></div>
+        <div class="lickcurl" aria-hidden="true">
+          <svg class="lickcurlart" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="lickCurlG" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffc1d8"/><stop offset=".5" stop-color="#ff6f9f"/><stop offset="1" stop-color="#d93d74"/></radialGradient>
+        </defs>
+        <circle cx="20" cy="20" r="17.5" fill="url(#lickCurlG)" stroke="#b8326a" stroke-width="1.6"/>
+        <path d="M20 20 m0 -12 a12 12 0 1 1 -8.5 3.5 a8.2 8.2 0 1 0 5.6 -2.4 a4.6 4.6 0 1 1 -3.2 1.4" fill="none" stroke="#a82a5e" stroke-width="2.1" stroke-linecap="round" opacity=".85"/>
+        <path d="M20 20 m0 -12 a12 12 0 0 1 10.4 6" fill="none" stroke="#ffe3ee" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>
+        <ellipse cx="14" cy="12.5" rx="4.2" ry="2.4" fill="#fff" opacity=".55" transform="rotate(-30 14 12.5)"/>
+      </svg>
+        </div>
+        <input type="range" id="scrubber" min="1" max="65" step="1" value="1" aria-label="Page scrubber">
+      </div>
+    </div>
     <div class="scrublabel" id="scrubLabel" aria-live="polite"></div>
   </div>
 </div>
@@ -1303,6 +1400,7 @@ $('edgePrev').addEventListener('click', () => turn(-1));
 $('edgeNext').addEventListener('click', () => turn(1));
 document.addEventListener('keydown', (e) => {
   if (e.target === search) return;
+  if (e.target === $('scrubber')) return; // arrows move the tongue scrubber itself
   if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); turn(1); }
   else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); turn(-1); }
   else if (e.key === 'Home') { e.preventDefault(); goToPage(1); }
@@ -1436,12 +1534,25 @@ function updateScrubber(p) {
   if (document.activeElement !== s || p === page) s.value = p;
   $('scrubLabel').textContent = scrubText(+s.value);
   s.setAttribute('aria-valuetext', scrubText(+s.value));
+  paintLickTongue(+s.value);
+}
+function paintLickTongue(v) {
+  const s = $('scrubber');
+  const wrap = $('lickwrap');
+  if (!s || !wrap) return;
+  const min = +s.min || 1, max = +s.max || 65;
+  const p = max > min ? (Math.max(min, Math.min(max, v)) - min) / (max - min) : 0;
+  wrap.style.setProperty('--p', p.toFixed(4));
 }
 $('scrubber').addEventListener('input', () => {
   const p = +$('scrubber').value;
   $('scrubLabel').textContent = scrubText(p);
   $('scrubber').setAttribute('aria-valuetext', scrubText(p));
+  paintLickTongue(p);
 });
+$('scrubber').addEventListener('pointerdown', () => $('lickwrap').classList.add('dragging'));
+window.addEventListener('pointerup', () => $('lickwrap') && $('lickwrap').classList.remove('dragging'));
+window.addEventListener('pointercancel', () => $('lickwrap') && $('lickwrap').classList.remove('dragging'));
 function scrubCommit() {
   const p = +$('scrubber').value;
   hideCover();
