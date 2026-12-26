@@ -1643,6 +1643,13 @@ function missPillsHTML(p) {
     (more > 0 ? '<button type="button" class="missmore" data-more="' + esc(p.name) + '" aria-expanded="' + open + '">' + (open ? 'Show fewer' : '+' + more + ' more') + '</button>' : '') +
     '</div>';
 }
+function pctText(x) {
+  if (x == null) return '—';
+  if (x >= 1) return '100%';
+  if (x <= 0) return '0.0%';
+  const t = (x * 100).toFixed(1);
+  return (Number(t) >= 100 ? '99.9' : t) + '%';
+}
 function packTrackerHTML(p, loggedCount) {
   if (!p) return '';
   const possible = !loggedCount;
@@ -1654,8 +1661,8 @@ function packTrackerHTML(p, loggedCount) {
     '<div class="pcgrid">' +
     '<div><b>' + money(p.price) + '</b><span>TCGplayer market price per pack</span></div>' +
     '<div><b>' + p.missing + '</b><span>Missing Pokédex species in this set</span></div>' +
-    '<div><b>' + (p.p * 100).toFixed(1) + '%</b><span>Chance of a new Pokémon per pack</span></div>' +
-    '<div><b>' + Number(p.avg).toFixed(2) + '</b><span>Avg new missing Pokémon per pack</span></div>' +
+    '<div><b>' + pctText(p.pSetCard != null ? p.pSetCard : (p.logged ? null : 1)) + '</b><span>Chance of a new card from this booster</span></div>' +
+    '<div><b>' + pctText(p.p) + '</b><span>Chance of a new Pokémon for your binder</span></div>' +
     '</div>' + missPillsHTML(p) +
     '</section>';
 }

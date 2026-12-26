@@ -188,6 +188,9 @@ def main():
                 "pathStep": r.get("pathStep"), "marginalNew": r.get("marginalNew"),
                 "logged": lg["count"], "loggedValue": round(lg["value"], 2),
                 "affordableStandard": bool(r.get("affordableStandard")),
+                "pSetCard": r.get("pSetCard"),
+                "totalCards": r.get("totalCards"),
+                "loggedSetCards": r.get("loggedSetCards"),
             })
         data["boosterSets"] = {
             "generated": bs.get("generated"),
