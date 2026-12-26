@@ -20,7 +20,7 @@
   --card-font:"Trebuchet MS","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
+html,body{height:100%;margin:0;overscroll-behavior-x:none}
 body{
   background:radial-gradient(120% 90% at 50% 0%,#1c1c22 0%,#0d0d0f 60%,#08080a 100%);
   color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
@@ -230,6 +230,169 @@ body.single .pageind{min-width:80px}
 body.single .hint{display:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){.slot.hl::before{animation:none}}
+
+/* ================= upgrades ================= */
+/* region quick-jump bar */
+.regions{flex:0 0 auto;width:100%;max-width:100%;min-width:0;display:flex;gap:6px;padding:6px 14px;overflow-x:auto;background:rgba(16,16,20,.85);border-bottom:1px solid var(--line);
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;z-index:19}
+.regions::-webkit-scrollbar{display:none}
+.regions button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;background:#1c1c22;border:1px solid #2e2e37;border-radius:999px;
+  padding:3px 12px;cursor:pointer;font-size:12.5px;line-height:1.2;color:#cfcfd6;transition:background .15s,border-color .15s,color .15s}
+.regions button small{font-size:10px;color:#85858f}
+.regions button:hover{background:#27272f;color:#fff}
+.regions button.active{background:linear-gradient(160deg,#3a3320,#2a2618);border-color:#b8953f;color:#ffe7a3}
+.regions button.active small{color:#e8c979}
+.regions button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+@media (min-width:900px){.regions{justify-content:center}}
+body.single .regions{padding:5px 8px}
+body.single .regions button{padding:3px 10px;font-size:12px}
+
+/* bottom bar: cover button + page scrubber */
+.bottombar{flex:0 0 auto;width:100%;max-width:100%;min-width:0;display:flex;align-items:center;gap:10px;padding:6px 14px calc(6px + env(safe-area-inset-bottom));
+  background:rgba(20,20,24,.94);border-top:1px solid var(--line);z-index:19}
+.bottombar .btn{white-space:nowrap;font-size:13px;padding:5px 10px}
+.scrub{flex:1 1 auto;display:flex;align-items:center;gap:10px;min-width:0}
+.scrub input[type=range]{flex:1 1 auto;min-width:0;accent-color:var(--gold);height:26px;cursor:pointer;margin:0}
+.scrublabel{flex:0 0 auto;font-size:12.5px;color:#d6d6dc;white-space:nowrap;min-width:150px;text-align:right}
+body.single .bottombar{padding:5px 8px calc(5px + env(safe-area-inset-bottom));gap:6px}
+body.single .scrublabel{min-width:0;font-size:11.5px}
+body.cover .scrub{opacity:.55}
+
+/* clickable pockets */
+#binder .slot[data-n],.listgrid .slot[data-n]{cursor:zoom-in}
+
+/* closed binder cover */
+.coverwrap{position:absolute;inset:0;z-index:17;display:flex;align-items:center;justify-content:center;padding:14px;
+  background:radial-gradient(120% 90% at 50% 0%,#1c1c22 0%,#0d0d0f 60%,#08080a 100%)}
+.coverwrap[hidden]{display:none}
+.cover{position:relative;border:0;padding:0;cursor:pointer;color:#f1e3b8;font-family:Georgia,"Times New Roman",serif;
+  border-radius:10px 22px 22px 10px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:
+    radial-gradient(90% 70% at 30% 15%,rgba(255,255,255,.07),transparent 60%),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.10) 0 1px,transparent 1px 4px),
+    linear-gradient(135deg,#2a211c 0%,#1b1512 45%,#120e0c 100%);
+  box-shadow:0 30px 60px rgba(0,0,0,.75), inset 0 0 0 1px rgba(255,255,255,.05), inset 14px 0 22px rgba(0,0,0,.55);
+  transition:transform .25s ease, box-shadow .25s ease}
+.cover:hover{transform:translateY(-3px) rotate(-.3deg);box-shadow:0 36px 70px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.06), inset 14px 0 22px rgba(0,0,0,.55)}
+.cover:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.cover .spineedge{position:absolute;left:0;top:0;bottom:0;width:7%;background:linear-gradient(90deg,#0a0807,#241c17 60%,#0d0a09);border-right:1px solid rgba(232,193,90,.18)}
+.cover .stitch{position:absolute;inset:5.5% 5% 5.5% 11%;border:1.5px dashed rgba(232,193,90,.38);border-radius:6px 14px 14px 6px;pointer-events:none}
+.cover .inner{position:relative;display:flex;flex-direction:column;align-items:center;gap:4%;width:80%;margin-left:5%;text-align:center}
+.cover .ball{width:34%;max-width:150px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.7))}
+.cover .ball svg{width:100%;height:auto;display:block}
+.cover .ctitle{font-size:clamp(20px,4.6vw,34px);font-weight:700;letter-spacing:1px;line-height:1.15;margin-top:4%;
+  background:linear-gradient(180deg,#fff1bf,#e8c15a 55%,#a67c2a);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 1px rgba(0,0,0,.8))}
+.cover .csub{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:clamp(11px,1.8vw,14px);letter-spacing:2.5px;text-transform:uppercase;color:#b9a77a}
+.cover .cstats{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:clamp(13px,2.2vw,17px);color:#efe6cf;margin-top:3%;
+  border:1px solid rgba(232,193,90,.35);border-radius:999px;padding:5px 16px;background:rgba(0,0,0,.35)}
+.cover .cstats b{color:#ffe7a3}
+.cover .copen{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin-top:6%;font-size:clamp(13px,2vw,16px);font-weight:700;color:#1a1405;
+  background:linear-gradient(160deg,#f3d98a,#c9a13f);border-radius:999px;padding:9px 26px;box-shadow:0 4px 12px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.5)}
+.cover .chint{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:11px;color:#8d8062;margin-top:2%}
+
+/* overlays: card viewer + stats */
+.overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(4,4,6,.82);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .18s ease}
+.overlay[hidden]{display:none}
+.overlay.open{opacity:1}
+.viewer{padding:max(10px,env(safe-area-inset-top)) 8px max(10px,env(safe-area-inset-bottom))}
+.vstage{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;height:100%;max-width:1200px}
+.vnav{flex:0 0 auto;width:48px;height:64px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);color:#eee;font-size:30px;cursor:pointer}
+.vnav:hover{background:rgba(255,255,255,.15)}
+.vnav:disabled{opacity:.25;cursor:default}
+.vpanel{display:flex;align-items:center;gap:26px;max-height:100%;min-width:0}
+.vcardwrap{perspective:1100px;flex:0 0 auto;touch-action:none}
+.vcard{position:relative;border-radius:4.5% / 3.2%;transform-style:preserve-3d;transition:transform .35s ease;will-change:transform;
+  box-shadow:0 24px 60px rgba(0,0,0,.75);--mx:50%;--my:50%;--holo:0}
+.vcard.tilting{transition:transform .06s linear}
+.vcard img{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit;-webkit-user-drag:none;user-select:none;pointer-events:none}
+.vcard .holo,.vcard .glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:var(--holo);transition:opacity .3s}
+.vcard .holo{mix-blend-mode:color-dodge;
+  background:
+    radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.55),rgba(255,255,255,0) 45%),
+    repeating-linear-gradient(115deg,rgba(255,80,120,.35) 0%,rgba(255,220,90,.35) 8%,rgba(90,255,170,.35) 16%,rgba(80,170,255,.35) 24%,rgba(200,110,255,.35) 32%,rgba(255,80,120,.35) 40%);
+  background-size:100% 100%, 220% 220%;
+  background-position:0 0, var(--mx) var(--my)}
+.vcard .glare{background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.35),rgba(255,255,255,0) 55%);mix-blend-mode:overlay}
+.vcard.placeholder{border-radius:14px}
+.vinfo{flex:0 1 320px;min-width:220px;background:rgba(23,23,27,.92);border:1px solid #33333c;border-radius:16px;padding:18px 20px;box-shadow:0 16px 40px rgba(0,0,0,.6)}
+.vinfo .vnum{font-size:13px;color:var(--muted);letter-spacing:1px}
+.vinfo h2{margin:2px 0 10px;font-size:28px;line-height:1.1}
+.vbadge{display:inline-block;font-size:12.5px;font-weight:800;border-radius:999px;padding:3px 11px;letter-spacing:.3px}
+.vbadge.owned{background:linear-gradient(160deg,#5fe39a,#24995c);color:#062a16}
+.vbadge.missing{background:#3a3a44;color:#d6d6dc}
+.vbadge.halfway{background:linear-gradient(90deg,#5fe39a 0 50%,#f0a431 50% 100%);color:#1d1200;text-shadow:0 0 3px rgba(255,255,255,.6)}
+.vmeta{margin-top:14px;display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:14px}
+.vmeta dt{color:var(--muted)}
+.vmeta dd{margin:0;color:#f0f0f4}
+.vnote{margin-top:14px;padding:9px 12px;border-radius:10px;background:rgba(232,193,90,.12);border:1px solid rgba(232,193,90,.35);color:#ffe7a3;font-size:14px}
+.vnote::before{content:"★ "}
+.vactions{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+.vactions .btn{font-size:13px}
+.vclose{position:absolute;top:max(10px,env(safe-area-inset-top));right:12px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.08);color:#fff;font-size:22px;cursor:pointer;z-index:2}
+.vclose:hover{background:rgba(255,255,255,.18)}
+.vpos{position:absolute;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:12px;color:#9a9aa4;pointer-events:none}
+@media (max-width:760px){
+  .viewer{padding-bottom:84px}
+  .vstage{gap:4px}
+  .vnav{position:absolute;bottom:max(26px,calc(env(safe-area-inset-bottom) + 26px));width:54px;height:46px;z-index:3;background:rgba(30,30,36,.9)}
+  .vnav.prev{left:18px}.vnav.next{right:18px}
+  .vpanel{flex-direction:column;gap:10px;width:100%;justify-content:center}
+  .vinfo{flex:0 0 auto;width:min(94vw,420px);min-width:0;padding:10px 14px;border-radius:14px}
+  .vinfo h2{font-size:21px;margin:0 0 6px;display:inline-block;margin-right:8px}
+  .vmeta{margin-top:6px;font-size:13px;gap:2px 10px}
+  .vnote{margin-top:7px;padding:6px 10px;font-size:13px}
+  .vactions{margin-top:8px}
+  .vpos{display:none}
+}
+
+/* stats drawer */
+.statsov{justify-content:flex-end;align-items:stretch}
+.drawer{width:min(520px,100%);height:100%;background:#15151a;border-left:1px solid #33333c;overflow:auto;-webkit-overflow-scrolling:touch;
+  padding:18px 18px calc(24px + env(safe-area-inset-bottom));transform:translateX(30px);transition:transform .22s ease;position:relative}
+.statsov.open .drawer{transform:none}
+.drawer h2{margin:0 0 4px;font-size:22px}
+.drawer h3{margin:22px 0 10px;font-size:15px;letter-spacing:.4px;color:#ffe7a3;text-transform:uppercase}
+.drawer .sub{color:var(--muted);font-size:13px;margin:0}
+.drawer .x{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;border:1px solid #3a3a44;background:#24242b;color:#fff;font-size:20px;cursor:pointer}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.tile{background:#1d1d23;border:1px solid #2e2e37;border-radius:12px;padding:10px 12px}
+.tile .v{font-size:22px;font-weight:800;color:#fff}
+.tile .v small{font-size:13px;color:var(--muted);font-weight:600}
+.tile .l{font-size:12px;color:var(--muted);margin-top:2px}
+.tile.good .v{color:#6fe0a4}.tile.half .v{color:var(--amber)}
+.regrow{display:grid;grid-template-columns:78px 1fr 92px;align-items:center;gap:10px;width:100%;background:transparent;border:0;padding:6px 4px;border-radius:8px;cursor:pointer;text-align:left}
+.regrow:hover{background:#202027}
+.regrow .rn{font-size:13.5px;font-weight:600}
+.regrow .rb{height:9px;border-radius:5px;background:#2b2b33;overflow:hidden}
+.regrow .rb i{display:block;height:100%;background:linear-gradient(90deg,#2fa86a,#5fe39a);border-radius:5px}
+.regrow .rc{font-size:12px;color:#cfcfd6;text-align:right;white-space:nowrap}
+.packs{width:100%;border-collapse:collapse;font-size:13px}
+.packs th{font-size:11px;color:var(--muted);font-weight:600;text-align:right;padding:4px 6px;border-bottom:1px solid #2e2e37}
+.packs th:nth-child(2){text-align:left}
+.packs td{padding:7px 6px;border-bottom:1px solid #23232a;text-align:right;white-space:nowrap}
+.packs td:nth-child(2){text-align:left;white-space:normal}
+.packs td:first-child{color:var(--gold);font-weight:800;width:22px}
+.packs .ser{display:block;font-size:11px;color:var(--muted)}
+.gapnote{margin-top:10px;padding:9px 12px;border-radius:10px;background:rgba(240,164,49,.1);border:1px solid rgba(240,164,49,.35);color:#ffdca0;font-size:13px}
+.stories{display:grid;gap:8px}
+.story{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#1d1d23;border:1px solid #2e2e37;border-radius:12px;padding:8px 10px;cursor:pointer}
+.story:hover{background:#25252d}
+.story img{width:46px;height:64px;object-fit:contain;border-radius:4px;flex:0 0 auto}
+.story b{display:block;font-size:14px}
+.story span{font-size:12.5px;color:#ffe7a3}
+.recent{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;-webkit-overflow-scrolling:touch}
+.recent button{flex:0 0 auto;width:74px;background:transparent;border:0;padding:0;cursor:pointer;color:#cfcfd6;font-size:11px;text-align:center}
+.recent img{width:74px;height:103px;object-fit:contain;border-radius:5px;display:block;box-shadow:0 3px 8px rgba(0,0,0,.6);transition:transform .15s}
+.recent button:hover img{transform:translateY(-3px)}
+.recent button span{display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (prefers-reduced-motion:reduce){
+  .vcard,.vcard.tilting,.cover,.overlay,.drawer,.recent img{transition:none}
+  .vcard .holo,.vcard .glare{display:none}
+}
 </style>
 </head>
 <body>
@@ -248,7 +411,7 @@ body.single .hint{display:none}
     <div class="pageind" id="pageInd" aria-live="polite"></div>
     <button class="btn navbtn" id="nextBtn" aria-label="Next page">›</button>
     <div class="search">
-      <input id="search" type="search" inputmode="search" placeholder="Jump to # or name" autocomplete="off" aria-label="Jump to a Pokédex number or name" role="combobox" aria-expanded="false" aria-controls="suggest">
+      <input id="search" type="search" inputmode="search" placeholder="Search # or name" autocomplete="off" aria-label="Jump to a Pokédex number or name" role="combobox" aria-expanded="false" aria-controls="suggest">
       <ul class="suggest" id="suggest" role="listbox"></ul>
     </div>
     <div class="filter" role="group" aria-label="View">
@@ -256,16 +419,68 @@ body.single .hint{display:none}
       <button data-filter="missing" aria-pressed="false">Missing</button>
       <button data-filter="owned" aria-pressed="false">Owned</button>
     </div>
+    <button class="btn" id="statsBtn" aria-haspopup="dialog" aria-controls="statsOv">📊 Stats</button>
   </div>
 </header>
+
+<nav class="regions" id="regions" aria-label="Jump to a region"></nav>
 
 <main class="stage" id="stage">
   <button class="edge prev" id="edgePrev" aria-label="Turn to previous page"><span>‹</span></button>
   <div class="binder" id="binder" data-filter="all"></div>
   <button class="edge next" id="edgeNext" aria-label="Turn to next page"><span>›</span></button>
   <div class="listwrap" id="listwrap"><div class="listhead" id="listhead"></div><div class="listgrid" id="listgrid"></div></div>
+  <div class="coverwrap" id="coverwrap" hidden>
+    <button class="cover" id="cover" type="button" aria-label="Carns Card Collection binder cover. Open binder">
+      <span class="spineedge" aria-hidden="true"></span><span class="stitch" aria-hidden="true"></span>
+      <span class="inner">
+        <span class="ball" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#f4f4f4" stroke="#1a1a1a" stroke-width="3"/><path d="M2 32a30 30 0 0 1 60 0z" fill="#e3352d"/><path d="M2 32h60" stroke="#1a1a1a" stroke-width="4"/><circle cx="32" cy="32" r="9" fill="#fff" stroke="#1a1a1a" stroke-width="4"/><circle cx="32" cy="32" r="4" fill="#fff" stroke="#999" stroke-width="1.5"/></svg></span>
+        <span class="ctitle">Carns Card Collection</span>
+        <span class="csub">National Pokédex Binder</span>
+        <span class="cstats" id="coverStats">Loading…</span>
+        <span class="copen">Open Binder</span>
+        <span class="chint">Tap the cover or press Enter</span>
+      </span>
+    </button>
+  </div>
   <div class="hint">Click the arrows or page edges, use ← → keys, or swipe to turn pages</div>
 </main>
+<div class="bottombar" id="bottombar">
+  <button class="btn" id="coverBtn" aria-label="Show the binder cover">📕 Cover</button>
+  <div class="scrub">
+    <input type="range" id="scrubber" min="1" max="65" step="1" value="1" aria-label="Page scrubber">
+    <div class="scrublabel" id="scrubLabel" aria-live="polite"></div>
+  </div>
+</div>
+
+<div class="overlay viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="vName">
+  <button class="vclose" id="vClose" aria-label="Close card viewer">✕</button>
+  <div class="vstage">
+    <button class="vnav prev" id="vPrev" aria-label="Previous Pokémon">‹</button>
+    <div class="vpanel">
+      <div class="vcardwrap" id="vCardWrap"><div class="vcard" id="vCard"><img id="vImg" alt="" draggable="false"><div class="holo"></div><div class="glare"></div></div></div>
+      <div class="vinfo">
+        <div class="vnum" id="vNum"></div>
+        <h2 id="vName"></h2>
+        <span class="vbadge" id="vBadge"></span>
+        <dl class="vmeta" id="vMeta"></dl>
+        <div class="vnote" id="vNote" hidden></div>
+        <div class="vactions"><button class="btn" id="vShow">Show in binder</button></div>
+      </div>
+    </div>
+    <button class="vnav next" id="vNext" aria-label="Next Pokémon">›</button>
+  </div>
+  <div class="vpos">Use ← → to browse · Esc to close</div>
+</div>
+
+<div class="overlay statsov" id="statsOv" hidden role="dialog" aria-modal="true" aria-labelledby="statsTitle">
+  <div class="drawer" id="drawer">
+    <button class="x" id="statsClose" aria-label="Close stats">✕</button>
+    <h2 id="statsTitle">Collection Stats</h2>
+    <p class="sub">Carns Card Collection · National Pokédex binder</p>
+    <div id="statsBody"></div>
+  </div>
+</div>
 <div class="sr" id="live" aria-live="polite"></div>
 
 <script>
@@ -609,7 +824,7 @@ function goToPage(p, highlightN) {
 function renderList() {
   const wantOwned = filter === 'owned';
   const items = MON.filter(m => m.owned === wantOwned);
-  $('listhead').textContent = (wantOwned ? 'Owned' : 'Missing') + ': ' + items.length + ' Pokémon · tap one to see it in the binder';
+  $('listhead').textContent = (wantOwned ? 'Owned' : 'Missing') + ': ' + items.length + ' Pokémon · tap one to inspect it';
   $('listgrid').innerHTML = items.map(m => slotHTML(m.n, false).replace('<div class="slot ', '<div tabindex="0" data-jump="' + m.n + '" class="slot ')).join('');
   setCardUnit();
 }
@@ -710,22 +925,399 @@ document.addEventListener('keydown', (e) => {
 });
 // swipe
 let tx = 0, ty = 0, tt = 0;
-stage.addEventListener('touchstart', (e) => { if (e.touches.length === 1) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; tt = Date.now(); } }, {passive:true});
-stage.addEventListener('touchend', (e) => {
-  const t = e.changedTouches[0]; const dx = t.clientX - tx, dy = t.clientY - ty;
-  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4 && Date.now() - tt < 800) turn(dx < 0 ? 1 : -1);
+let swipeActive = false;
+stage.addEventListener('touchstart', (e) => {
+  swipeActive = e.touches.length === 1 && !overlayOpen();
+  if (swipeActive) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; tt = Date.now(); }
 }, {passive:true});
+stage.addEventListener('touchend', (e) => {
+  if (!swipeActive || overlayOpen()) { swipeActive = false; return; }
+  swipeActive = false;
+  const t = e.changedTouches[0]; const dx = t.clientX - tx, dy = t.clientY - ty;
+  // horizontal swipe only: ignore vertical scrolls and slow drags
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4 && Date.now() - tt < 800) {
+    suppressClick = true; setTimeout(() => { suppressClick = false; }, 350);
+    if (coverShown) { if (dx < 0) openFromCover(); return; }
+    turn(dx < 0 ? 1 : -1);
+  }
+}, {passive:true});
+stage.addEventListener('touchcancel', () => { swipeActive = false; }, {passive:true});
 
 window.addEventListener('resize', onResize);
 
 /* ---------- deep link: #611 or #page=39 ---------- */
-function applyHash() {
+function hashTarget() {
   const h = decodeURIComponent(location.hash || '');
   let m;
-  if ((m = h.match(/^#page=(\d+)$/))) { page = normPage(+m[1]); render(); }
-  else if ((m = h.match(/^#(\d+)$/))) { const n = +m[1]; if (n >= 1 && n <= TOTAL) { page = normPage(pageOf(n)); pendingHighlight = n; render(); } }
+  if ((m = h.match(/^#page=(\d+)$/))) return {page: +m[1]};
+  if ((m = h.match(/^#(\d+)$/))) { const n = +m[1]; if (n >= 1 && n <= TOTAL) return {page: pageOf(n), n}; }
+  return null;
+}
+function applyHash() {
+  const t = hashTarget();
+  if (!t) return;
+  hideCover();
+  page = normPage(t.page);
+  if (t.n != null) pendingHighlight = t.n;
+  render();
 }
 window.addEventListener('hashchange', applyHash);
+
+
+/* ================= upgrades ================= */
+const regionsOf = () => (DATA && DATA.regions) || [];
+const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+let coverShown = false;
+const viewerOpen = () => !$('viewer').hidden;
+const statsOpen = () => !$('statsOv').hidden;
+const overlayOpen = () => viewerOpen() || statsOpen();
+const fmt = (n) => n.toLocaleString('en-US');
+
+/* ---------- regions ---------- */
+function buildRegions() {
+  $('regions').innerHTML = regionsOf().map((r, i) => '<button type="button" data-region="' + i + '" aria-label="Jump to ' + esc(r.name) + ', #' + r.from + ' to #' + r.to + '">' +
+    esc(r.name) + '<small>#' + r.from + '–' + r.to + '</small></button>').join('');
+}
+function visibleDexRange() {
+  const last = isSpread() ? Math.min(page + 1, PAGES) : page;
+  return [(page - 1) * PER + 1, Math.min(last * PER, TOTAL)];
+}
+function updateRegions() {
+  const [a, b] = visibleDexRange();
+  let activeBtn = null;
+  $('regions').querySelectorAll('button').forEach((btn, i) => {
+    const r = regionsOf()[i];
+    const on = !!r && r.from <= b && r.to >= a;
+    btn.classList.toggle('active', on);
+    if (on) btn.setAttribute('aria-current', 'true'); else btn.removeAttribute('aria-current');
+    if (on && !activeBtn) activeBtn = btn;
+  });
+  // keep the active region visible in the horizontally scrolling strip (mobile)
+  const strip = $('regions');
+  if (activeBtn && strip.scrollWidth > strip.clientWidth) {
+    const left = activeBtn.offsetLeft - strip.offsetLeft, right = left + activeBtn.offsetWidth;
+    if (left < strip.scrollLeft || right > strip.scrollLeft + strip.clientWidth) strip.scrollTo({left: Math.max(0, left - 12), behavior: 'smooth'});
+  }
+}
+function jumpRegion(i) {
+  const r = regionsOf()[i];
+  if (!r) return;
+  hideCover();
+  if (document.body.classList.contains('listmode')) { filter = 'all'; setFilterButtons(); applyMode(); }
+  goToPage(pageOf(r.from), r.from);
+  $('live').textContent = r.name + ' starts at #' + r.from + ' on page ' + pageOf(r.from);
+}
+$('regions').addEventListener('click', (e) => { const b = e.target.closest('button[data-region]'); if (b) jumpRegion(+b.dataset.region); });
+
+/* ---------- bottom bar / scrubber ---------- */
+function scrubText(p) {
+  p = Math.max(1, Math.min(PAGES, p));
+  const last = isSpread() ? Math.min((p % 2 === 0 ? p - 1 : p) + 1, PAGES) : p;
+  const first = isSpread() && p % 2 === 0 ? p - 1 : p;
+  const a = (first - 1) * PER + 1, b = Math.min(last * PER, TOTAL);
+  const pg = (isSpread() && last !== first) ? 'Pages ' + first + '–' + last : 'Page ' + first;
+  return pg + ' · #' + a + '–' + b;
+}
+function updateScrubber(p) {
+  const s = $('scrubber');
+  s.max = PAGES;
+  if (p == null) p = page;
+  if (document.activeElement !== s || p === page) s.value = p;
+  $('scrubLabel').textContent = scrubText(+s.value);
+  s.setAttribute('aria-valuetext', scrubText(+s.value));
+}
+$('scrubber').addEventListener('input', () => {
+  const p = +$('scrubber').value;
+  $('scrubLabel').textContent = scrubText(p);
+  $('scrubber').setAttribute('aria-valuetext', scrubText(p));
+});
+function scrubCommit() {
+  const p = +$('scrubber').value;
+  hideCover();
+  if (document.body.classList.contains('listmode')) { filter = 'all'; setFilterButtons(); applyMode(); }
+  const t = normPage(p);
+  if (animating && current) current.finish();
+  if (t !== page) { page = t; render(); } else updateScrubber();
+}
+$('scrubber').addEventListener('change', scrubCommit);
+
+/* ---------- cover ---------- */
+function sizeCover() {
+  const c = $('cover');
+  const w = $('coverwrap');
+  const availW = w.clientWidth - 28, availH = w.clientHeight - 28;
+  const ar = 0.72;
+  let cw = Math.min(availW, availH * ar, 460), ch = cw / ar;
+  if (ch > availH) { ch = availH; cw = ch * ar; }
+  c.style.width = Math.floor(cw) + 'px';
+  c.style.height = Math.floor(ch) + 'px';
+}
+function showCover() {
+  if (overlayOpen()) return;
+  coverShown = true;
+  $('coverwrap').hidden = false;
+  document.body.classList.add('cover');
+  sizeCover();
+  $('coverBtn').setAttribute('aria-pressed', 'true');
+  try { $('cover').focus({preventScroll: true}); } catch (e) {}
+}
+function hideCover() {
+  if (!coverShown) return;
+  coverShown = false;
+  $('coverwrap').hidden = true;
+  document.body.classList.remove('cover');
+  $('coverBtn').setAttribute('aria-pressed', 'false');
+  sizeBinder();
+}
+function openFromCover() { hideCover(); page = 1; render(); }
+$('cover').addEventListener('click', openFromCover);
+$('coverBtn').addEventListener('click', () => { if (coverShown) openFromCover(); else showCover(); });
+
+/* ---------- card viewer ---------- */
+let viewN = null, lastFocus = null;
+function statusOf(m) { return m.style === 'halfway' ? 'halfway' : m.owned ? 'owned' : 'missing'; }
+function fillViewer(n) {
+  const m = MON[n - 1];
+  if (!m) return;
+  viewN = n;
+  const st = statusOf(m);
+  const tcg = m.owned && st !== 'halfway' && !!m.card;
+  const img = $('vImg');
+  img.src = tcg ? m.card : 'art/' + n + '.webp';
+  img.alt = tcg ? m.name + ' card' + (m.code ? ' ' + m.code : '') : m.name + ' artwork';
+  $('vCard').classList.toggle('placeholder', !tcg);
+  $('vNum').textContent = 'National Pokédex #' + String(n).padStart(4, '0');
+  $('vName').textContent = m.name;
+  const b = $('vBadge');
+  b.className = 'vbadge ' + st;
+  b.textContent = st === 'halfway' ? 'Halfway — Korean' : st === 'owned' ? 'Owned ✓' : 'Missing';
+  let meta = '';
+  const row = (k, v) => '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>';
+  meta += row('Binder page', String(pageOf(n)));
+  if (tcg) {
+    if (m.set) meta += row('Set', m.set);
+    if (m.code) meta += row('Card number', m.code);
+  } else if (st === 'halfway') {
+    meta += row('Card', 'Korean copy in the slot');
+  } else if (st === 'owned') {
+    meta += row('Card', 'Exact TCG card not logged yet');
+  } else {
+    meta += row('Card', 'Placeholder — still needed');
+  }
+  $('vMeta').innerHTML = meta;
+  const note = m.pnote || '';
+  $('vNote').hidden = !note;
+  $('vNote').textContent = note;
+  $('vPrev').disabled = n <= 1;
+  $('vNext').disabled = n >= TOTAL;
+  resetTilt();
+}
+function openViewer(n, fromList) {
+  if (!DATA || n < 1 || n > TOTAL) return;
+  lastFocus = document.activeElement;
+  fillViewer(n);
+  $('viewer').dataset.fromList = fromList ? '1' : '';
+  $('vShow').hidden = !fromList && !coverShown;
+  const v = $('viewer');
+  v.hidden = false;
+  requestAnimationFrame(() => v.classList.add('open'));
+  sizeViewerCard();
+  $('vClose').focus({preventScroll: true});
+}
+function closeViewer() {
+  const v = $('viewer');
+  if (v.hidden) return;
+  v.classList.remove('open');
+  v.hidden = true;
+  resetTilt();
+  if (lastFocus && lastFocus.focus && document.contains(lastFocus)) { try { lastFocus.focus({preventScroll: true}); } catch (e) {} }
+}
+function stepViewer(d) { if (viewN != null && viewN + d >= 1 && viewN + d <= TOTAL) fillViewer(viewN + d); }
+function sizeViewerCard() {
+  const mobile = window.innerWidth <= 760;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const ar = 63 / 88;
+  let h, w;
+  if (mobile) {
+    const info = document.querySelector('.vinfo').offsetHeight || 150;
+    h = Math.min(vh - info - 110, (vw - 24) / ar);
+    h = Math.max(160, h);
+  } else {
+    h = Math.min(vh * 0.84, 760);
+    w = h * ar;
+    if (w > vw * 0.5) { w = vw * 0.5; h = w / ar; }
+  }
+  w = h * ar;
+  $('vCard').style.width = Math.floor(w) + 'px';
+  $('vCard').style.height = Math.floor(h) + 'px';
+}
+$('vClose').addEventListener('click', closeViewer);
+$('vPrev').addEventListener('click', () => stepViewer(-1));
+$('vNext').addEventListener('click', () => stepViewer(1));
+$('viewer').addEventListener('click', (e) => {
+  if (e.target.closest('.vcard, .vnav, .vclose, .vinfo')) return;
+  closeViewer();
+});
+$('vShow').addEventListener('click', () => {
+  const n = viewN;
+  closeViewer();
+  hideCover();
+  if (document.body.classList.contains('listmode')) { filter = 'all'; setFilterButtons(); applyMode(); }
+  goToPage(pageOf(n), n);
+});
+
+// tilt + holo sheen
+const vCard = $('vCard'), vWrap = $('vCardWrap');
+function resetTilt() {
+  vCard.classList.remove('tilting');
+  vCard.style.transform = '';
+  vCard.style.setProperty('--holo', '0');
+}
+function tiltAt(clientX, clientY) {
+  if (reduceMotion && reduceMotion.matches) return;
+  const r = vCard.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const px = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+  const py = Math.max(0, Math.min(1, (clientY - r.top) / r.height));
+  const rx = (0.5 - py) * 14, ry = (px - 0.5) * 16;
+  vCard.classList.add('tilting');
+  vCard.style.transform = 'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
+  vCard.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+  vCard.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+  vCard.style.setProperty('--holo', '0.55');
+}
+vWrap.addEventListener('pointermove', (e) => { if (viewerOpen()) tiltAt(e.clientX, e.clientY); });
+vWrap.addEventListener('pointerleave', resetTilt);
+vWrap.addEventListener('touchmove', (e) => { if (viewerOpen() && e.touches.length === 1) { tiltAt(e.touches[0].clientX, e.touches[0].clientY); } }, {passive: true});
+vWrap.addEventListener('touchend', resetTilt, {passive: true});
+
+// open viewer from binder pockets and list cards
+let suppressClick = false;
+binder.addEventListener('click', (e) => {
+  if (suppressClick) { suppressClick = false; return; }
+  const s = e.target.closest('.slot[data-n]');
+  if (s && !animating) openViewer(+s.dataset.n, false);
+});
+$('listgrid').addEventListener('click', (e) => {
+  const s = e.target.closest('[data-jump]');
+  if (!s) return;
+  e.stopImmediatePropagation();
+  openViewer(+s.dataset.jump, true);
+}, true);
+$('listgrid').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const s = e.target.closest('[data-jump]');
+  if (s) { e.preventDefault(); openViewer(+s.dataset.jump, true); }
+});
+
+/* ---------- stats drawer ---------- */
+function buildStats() {
+  const d = DATA;
+  const pct = d.owned / TOTAL * 100;
+  const exact = MON.filter(m => m.card).length;
+  const half = MON.filter(m => m.style === 'halfway');
+  let h = '<div class="tiles">' +
+    '<div class="tile good"><div class="v">' + fmt(d.owned) + ' <small>/ ' + fmt(TOTAL) + '</small></div><div class="l">Owned · ' + pct.toFixed(1) + '%</div></div>' +
+    '<div class="tile"><div class="v">' + fmt(d.missing) + '</div><div class="l">Missing</div></div>' +
+    '<div class="tile"><div class="v">' + exact + '</div><div class="l">Exact TCG cards logged</div></div>' +
+    '<div class="tile half"><div class="v">' + half.length + '</div><div class="l">Upgrade / halfway slot' + (half.length === 1 ? ' (' + half.map(m => '#' + m.n).join(', ') + ')' : '') + '</div></div>' +
+    '</div>';
+  h += '<h3>Completion by Region</h3>';
+  h += regionsOf().map((r, i) => {
+    const p = r.owned / r.total * 100;
+    return '<button type="button" class="regrow" data-region="' + i + '" aria-label="' + esc(r.name) + ': ' + r.owned + ' of ' + r.total + ' owned. Jump there">' +
+      '<span class="rn">' + esc(r.name) + '</span><span class="rb"><i style="width:' + p.toFixed(1) + '%"></i></span>' +
+      '<span class="rc">' + r.owned + '/' + r.total + ' · ' + Math.round(p) + '%</span></button>';
+  }).join('');
+  const packs = d.packs && d.packs.top ? d.packs.top : [];
+  if (packs.length) {
+    h += '<h3>Best Packs to Fill Your Binder</h3>';
+    h += '<table class="packs"><thead><tr><th>#</th><th>Set</th><th>P(≥1 new)</th><th>Avg new/pack</th><th>Missing</th></tr></thead><tbody>' +
+      packs.map((p, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(p.name) + (p.series ? '<span class="ser">' + esc(p.series) + (p.kind === 'special' ? ' · special set' : '') + '</span>' : '') + '</td>' +
+        '<td>' + (p.p * 100).toFixed(1) + '%</td><td>' + p.avg.toFixed(2) + '</td><td>' + p.missing + '</td></tr>').join('') +
+      '</tbody></table>';
+    if (d.packs.gap) h += '<div class="gapnote">' + esc(d.packs.gap.name) + ' is the biggest gap: ' + d.packs.gap.missing + ' missing.</div>';
+    h += '<p class="sub" style="margin-top:8px">Ranked by the chance a pack contains at least one Pokémon you still need. Pull rates are community estimates.</p>';
+  }
+  h += '<h3>Card Stories &amp; Logged Cards</h3><div class="stories">';
+  for (const n of [25, 611]) {
+    const m = MON[n - 1];
+    if (!m) continue;
+    const img = m.card ? m.card : 'art/' + n + '.webp';
+    const story = n === 25 ? 'Found by Bella' : n === 611 ? 'Korean copy — looking for English' : (m.pnote || '');
+    h += '<button type="button" class="story" data-view="' + n + '"><img src="' + esc(img) + '" alt="" loading="lazy"><span><b>#' + n + ' ' + esc(m.name) + '</b><span>' + esc(story) + '</span></span></button>';
+  }
+  h += '</div>';
+  const recent = (d.recent || []).slice(0, 16);
+  if (recent.length) {
+    h += '<p class="sub" style="margin:12px 0 4px">Recently logged exact TCG cards</p><div class="recent">' +
+      recent.map(n => { const m = MON[n - 1]; return '<button type="button" data-view="' + n + '" aria-label="View #' + n + ' ' + esc(m.name) + '"><img src="' + esc(m.card) + '" alt="" loading="lazy"><span>#' + n + ' ' + esc(m.name) + '</span></button>'; }).join('') +
+      '</div>';
+  }
+  $('statsBody').innerHTML = h;
+}
+function openStats() {
+  if (!DATA) return;
+  lastFocus = document.activeElement;
+  buildStats();
+  const o = $('statsOv');
+  o.hidden = false;
+  requestAnimationFrame(() => o.classList.add('open'));
+  $('statsClose').focus({preventScroll: true});
+}
+function closeStats() {
+  const o = $('statsOv');
+  if (o.hidden) return;
+  o.classList.remove('open');
+  o.hidden = true;
+}
+$('statsBtn').addEventListener('click', openStats);
+$('statsClose').addEventListener('click', closeStats);
+$('statsOv').addEventListener('click', (e) => { if (e.target === $('statsOv')) closeStats(); });
+$('statsBody').addEventListener('click', (e) => {
+  const rb = e.target.closest('[data-region]');
+  if (rb) { closeStats(); jumpRegion(+rb.dataset.region); return; }
+  const vb = e.target.closest('[data-view]');
+  if (vb) { closeStats(); openViewer(+vb.dataset.view, true); }
+});
+
+/* ---------- upgrade keyboard handling (runs before page navigation) ---------- */
+document.addEventListener('keydown', (e) => {
+  if (viewerOpen()) {
+    if (e.key === 'Escape') { e.preventDefault(); closeViewer(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); stepViewer(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); stepViewer(-1); }
+    else if (e.key === 'Tab') {
+      const f = [...$('viewer').querySelectorAll('button:not([disabled]):not([hidden])')];
+      if (f.length) { const i = f.indexOf(document.activeElement); const nx = e.shiftKey ? (i <= 0 ? f.length - 1 : i - 1) : (i === f.length - 1 ? 0 : i + 1); e.preventDefault(); f[nx].focus(); }
+    }
+    e.stopImmediatePropagation();
+    return;
+  }
+  if (statsOpen()) {
+    if (e.key === 'Escape') { e.preventDefault(); closeStats(); }
+    e.stopImmediatePropagation();
+    return;
+  }
+  if (coverShown && e.target !== search && e.target !== $('scrubber')) {
+    if (e.key === 'Enter' || e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); openFromCover(); e.stopImmediatePropagation(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); e.stopImmediatePropagation(); }
+  }
+}, true);
+
+/* ---------- upgrade hooks into existing functions ---------- */
+const _updateUI = updateUI;
+updateUI = function () { _updateUI(); updateRegions(); updateScrubber(); };
+const _sizeBinder = sizeBinder;
+sizeBinder = function () { _sizeBinder(); if (coverShown) sizeCover(); };
+const _jumpTo = jumpTo;
+jumpTo = function (n) { hideCover(); _jumpTo(n); };
+const _turn = turn;
+turn = function (dir) { if (coverShown) { if (dir > 0) openFromCover(); return; } if (overlayOpen()) return; _turn(dir); };
+const _goToPage = goToPage;
+goToPage = function (p, h) { hideCover(); _goToPage(p, h); };
+document.querySelectorAll('.filter button').forEach(b => b.addEventListener('click', () => hideCover(), true));
+window.addEventListener('resize', () => { if (coverShown) sizeCover(); if (viewerOpen()) sizeViewerCard(); });
 
 /* ---------- boot ---------- */
 fetch('data.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error('data.json ' + r.status); return r.json(); }).then(d => {
@@ -740,7 +1332,13 @@ fetch('data.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error('
   page = 1;
   applyMode();
   render();
-  applyHash();
+  buildRegions();
+  updateRegions();
+  $('scrubber').max = PAGES;
+  updateScrubber();
+  const pctC = d.owned / TOTAL * 100;
+  $('coverStats').innerHTML = '<b>' + fmt(d.owned) + ' / ' + fmt(TOTAL) + '</b> · ' + pctC.toFixed(1) + '%';
+  if (hashTarget()) applyHash(); else showCover();
 }).catch(err => { $('progText').textContent = 'Could not load binder data.'; console.error(err); });
 })();
 </script>

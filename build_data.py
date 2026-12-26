@@ -3,7 +3,8 @@
 
 Usage:  python3 build_data.py
 Reads:  ../collection.csv (dex,name,status,source), ../binder/display_names.json,
-        ../cards.json + ../cards/<dex>.webp (exact TCG card scans, optional)
+        ../cards.json + ../cards/<dex>.webp (exact TCG card scans, optional),
+        ../pack_analysis.json (best packs to buy, optional)
 Writes: data.json next to this script (only owned/missing status + display names; read-only site data).
 """
 import csv, json, os, sys, time
@@ -16,7 +17,14 @@ TOTAL = 1025
 CARDS_JSON = os.path.join(HERE, "..", "cards.json")
 CARDS_DIR = os.path.join(HERE, "..", "cards")
 SITE_CARDS = os.path.join(HERE, "cards")
+PACKS_JSON = os.path.join(HERE, "..", "pack_analysis.json")
 SPECIAL = {611: {"style": "halfway", "note": "Korean card — wants English copy"}}
+# personal notes shown in the card viewer / stats drawer
+PERSONAL_NOTES = {25: "Found by Bella", 611: "Korean card — looking for English copy"}
+REGIONS = [("Kanto", 1, 151), ("Johto", 152, 251), ("Hoenn", 252, 386), ("Sinnoh", 387, 493),
+           ("Unova", 494, 649), ("Kalos", 650, 721), ("Alola", 722, 809), ("Galar", 810, 905),
+           ("Paldea", 906, 1025)]
+TOP_PACKS = 8
 
 def main():
     t0 = time.time()
@@ -38,12 +46,14 @@ def main():
         sys.exit(f"expected #{1}-#{TOTAL}; missing rows: {missing_dex}")
     # exact TCG card images: include only cards whose optimized image exists in site/cards/
     cards = {}
+    card_order = []   # order the cards were logged in cards.json (oldest first)
     if os.path.exists(CARDS_JSON):
         with open(CARDS_JSON, encoding="utf-8") as f:
             for k, v in json.load(f).items():
                 d = int(k)
                 if v.get("card_id") and os.path.exists(os.path.join(SITE_CARDS, f"{d}.webp")):
                     cards[d] = v
+                    card_order.append(d)
     entries = []
     for d in range(1, TOTAL + 1):
         e = {"n": d, "name": names.get(d) or f"#{d}", "owned": by_dex[d] == "owned"}
@@ -55,15 +65,42 @@ def main():
             e["code"] = c.get("code")
             if c.get("set_name"):
                 e["set"] = c["set_name"]
+        if d in PERSONAL_NOTES:
+            e["pnote"] = PERSONAL_NOTES[d]
         entries.append(e)
     owned = sum(e["owned"] for e in entries)
     data = {"title": "Pokémon National Pokédex Binder", "total": TOTAL, "owned": owned,
             "missing": TOTAL - owned, "perPage": 16, "pokemon": entries}
+    # regions with completion counts
+    regions = []
+    for name, a, b in REGIONS:
+        sub = entries[a - 1:b]
+        regions.append({"name": name, "from": a, "to": b, "owned": sum(x["owned"] for x in sub),
+                        "total": len(sub), "missing": sum(not x["owned"] for x in sub)})
+    data["regions"] = regions
+    # recently logged exact TCG cards (newest first)
+    logged = [d for d in reversed(card_order) if "card" in entries[d - 1]]
+    data["recent"] = logged
+    # best packs to buy: top modern sets by P(at least one missing species)
+    if os.path.exists(PACKS_JSON):
+        with open(PACKS_JSON, encoding="utf-8") as f:
+            pa = json.load(f)
+        packs = []
+        for sid in pa.get("ranking_modern_all_by_p", [])[:TOP_PACKS]:
+            s = pa["sets"][sid]
+            packs.append({"id": sid, "name": s["set_name"], "series": s.get("series"), "kind": s.get("kind"),
+                          "p": round(s["p_at_least_one_new"], 4),
+                          "avg": round(s["expected_new_cards_per_pack"], 2),
+                          "missing": s["missing_species_in_set"]})
+        gap = max(regions, key=lambda r: r["missing"])
+        data["packs"] = {"top": packs, "ranking": "modern sets by chance of at least one missing Pokémon",
+                         "gap": {"name": gap["name"], "missing": gap["missing"]}}
     tmp = OUT + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     os.replace(tmp, OUT)
-    print(f"data.json: {TOTAL} entries, {owned} owned, {TOTAL - owned} missing, {sum(1 for e in entries if 'card' in e)} with TCG card images ({time.time() - t0:.3f}s)")
+    print(f"data.json: {TOTAL} entries, {owned} owned, {TOTAL - owned} missing, {sum(1 for e in entries if 'card' in e)} with TCG card images, "
+          f"{len(data.get('packs', {}).get('top', []))} pack rankings, {len(logged)} logged cards ({time.time() - t0:.3f}s)")
 
 if __name__ == "__main__":
     main()
