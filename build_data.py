@@ -166,6 +166,36 @@ def main():
             "included": [pack_row(r) for r in sp.get("included", [])],
             "excluded": [pack_row(r) for r in sp.get("excluded", [])],
         }
+    # Booster Pack view: all 26 cheapest-path sets + affordable Standard sets not on the path
+    bs_path = os.path.join(HERE, "..", "booster_sets.json")
+    if os.path.exists(bs_path):
+        with open(bs_path, encoding="utf-8") as f:
+            bs = json.load(f)
+        logged_bs = {}
+        for e in entries:
+            if e.get("owned") and e.get("card") and e.get("set"):
+                rec = logged_bs.setdefault(e["set"], {"count": 0, "value": 0.0})
+                rec["count"] += 1
+                rec["value"] += float(e.get("price") or 0)
+        rows = []
+        for r in bs.get("sets", []):
+            lg = logged_bs.get(r["name"], {"count": 0, "value": 0.0})
+            rows.append({
+                "id": r["id"], "name": r["name"], "price": r.get("price"),
+                "species": r.get("species"), "missing": r.get("missing"),
+                "missingList": r.get("missingList") or [],
+                "p": r.get("p"), "avg": r.get("avg"),
+                "pathStep": r.get("pathStep"), "marginalNew": r.get("marginalNew"),
+                "logged": lg["count"], "loggedValue": round(lg["value"], 2),
+                "affordableStandard": bool(r.get("affordableStandard")),
+            })
+        data["boosterSets"] = {
+            "generated": bs.get("generated"),
+            "source": bs.get("source"),
+            "pathSets": bs.get("pathSets"),
+            "pathCostOnePackEach": bs.get("pathCostOnePackEach"),
+            "sets": rows,
+        }
     tmp = OUT + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
