@@ -1020,8 +1020,9 @@ function jumpRegion(i) {
   if (!r) return;
   hideCover();
   if (document.body.classList.contains('listmode')) { filter = 'all'; setFilterButtons(); applyMode(); }
-  goToPage(pageOf(r.from), r.from);
-  $('live').textContent = r.name + ' starts at #' + r.from + ' on page ' + pageOf(r.from);
+  const target = r.name === 'Unova' ? 495 : r.from;
+  goToPage(pageOf(target), target);
+  $('live').textContent = r.name + ' jumped to #' + target + ' on page ' + pageOf(target);
 }
 $('regions').addEventListener('click', (e) => { const b = e.target.closest('button[data-region]'); if (b) jumpRegion(+b.dataset.region); });
 
