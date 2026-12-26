@@ -137,6 +137,35 @@ def main():
             "topCards": [brief(e) for e in by_value[:TOP_VALUE]],
             "aboveThreshold": [brief(e) for e in by_value if e["price"] >= threshold],
         }
+    # affordable Standard-legal booster packs (possible packs to open)
+    std_path = os.path.join(HERE, "..", "standard_packs.json")
+    if os.path.exists(std_path):
+        with open(std_path, encoding="utf-8") as f:
+            sp = json.load(f)
+        logged_now = {}
+        for e in entries:
+            if e.get("owned") and e.get("card") and e.get("set"):
+                rec = logged_now.setdefault(e["set"], {"count": 0, "value": 0.0})
+                rec["count"] += 1
+                rec["value"] += float(e.get("price") or 0)
+        def pack_row(r):
+            lg = logged_now.get(r["name"], {"count": 0, "value": 0.0})
+            return {
+                "id": r["id"], "name": r["name"], "price": r["price"],
+                "species": r["species"], "missing": r["missing"],
+                "missingList": r.get("missingList") or [],
+                "p": r["p"], "avg": r["avg"],
+                "logged": lg["count"], "loggedValue": round(lg["value"], 2),
+                "kind": r.get("kind"), "regulation": r.get("regulation"),
+            }
+        data["standardPacks"] = {
+            "cap": sp.get("cap", 9.0),
+            "capNote": sp.get("capNote"),
+            "source": sp.get("source"),
+            "generated": sp.get("generated"),
+            "included": [pack_row(r) for r in sp.get("included", [])],
+            "excluded": [pack_row(r) for r in sp.get("excluded", [])],
+        }
     tmp = OUT + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))

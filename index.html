@@ -528,6 +528,23 @@ details.setsec.unlogged[open] > summary::before{content:"▾"}
 details.setsec.unlogged > summary .sn{font-size:14px;font-weight:700;color:#d6d6dc}
 details.setsec.unlogged > summary .sm{font-size:12.5px;color:var(--muted)}
 details.setsec.unlogged .sortgrid{margin-top:8px}
+
+.setchips button.possible{border-style:dashed;border-color:#5a5340;background:#16161b;color:#b7b1a2}
+.setchips button.possible small{color:#9a927e}
+.setchips button .pst{display:block;margin-left:0;margin-top:1px;font-size:10.5px;color:#cbb98a}
+.setchips button.possible .pst{color:#a89868}
+.sethead .packmeta{flex-basis:100%;font-size:12px;color:#cbb98a}
+.packcard{max-width:1240px;margin:0 auto 14px;background:#17171c;border:1px dashed #6d5a2a;border-radius:14px;padding:14px 16px}
+.packcard .pctag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;color:#ffe7a3;border:1px dashed #b8953f;border-radius:999px;padding:2px 8px;margin-bottom:6px}
+.packcard h3{margin:0 0 10px;font-size:18px;color:#fff}
+.pcgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pcgrid div{background:#101014;border:1px solid #2e2e37;border-radius:10px;padding:8px 10px}
+.pcgrid b{display:block;font-size:16px;color:#ffe7a3;font-variant-numeric:tabular-nums}
+.pcgrid span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.packcard .misslab{margin:12px 0 6px;font-size:12.5px;color:#cfcfd6}
+.missnums{display:flex;flex-wrap:wrap;gap:6px}
+.missnums span{background:#101014;border:1px solid #33333c;border-radius:999px;padding:2px 8px;font-size:12px;color:#e6e6ec;font-variant-numeric:tabular-nums}
+@media (max-width:700px){.pcgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .sortnote{max-width:1240px;margin:0 auto 10px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid #33333c;color:var(--muted);font-size:13px}
 
 @media (prefers-reduced-motion:reduce){
@@ -1431,6 +1448,17 @@ function buildStats() {
       '<span class="rn">' + esc(r.name) + '</span><span class="rb"><i style="width:' + p.toFixed(1) + '%"></i></span>' +
       '<span class="rc">' + r.owned + '/' + r.total + ' · ' + Math.round(p) + '%</span></button>';
   }).join('');
+  const std = d.standardPacks && d.standardPacks.included ? d.standardPacks.included : [];
+  if (std.length) {
+    const cap = d.standardPacks.cap != null ? d.standardPacks.cap : 9;
+    h += '<h3>Affordable Standard Packs</h3>';
+    h += '<table class="packs"><thead><tr><th>#</th><th>Set</th><th>Price/pack</th><th>P(≥1 new)</th><th>Avg new/pack</th><th>Missing</th></tr></thead><tbody>' +
+      std.map((p, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(p.name) + '<span class="ser">' + (p.logged ? p.logged + ' logged' : 'Possible pack · 0 logged') + '</span></td>' +
+        '<td>' + money(p.price) + '</td><td>' + (p.p * 100).toFixed(1) + '%</td><td>' + Number(p.avg).toFixed(2) + '</td><td>' + p.missing + '</td></tr>').join('') +
+      '</tbody></table>';
+    h += '<p class="sub" style="margin-top:8px">Standard-legal sets at or under ' + money(cap) + ' per booster pack (TCGplayer market). Ranked by the chance a pack contains at least one Pokémon you still need. Pull rates are community estimates.</p>';
+    if (d.packs && d.packs.gap) h += '<div class="gapnote">' + esc(d.packs.gap.name) + ' is the biggest gap: ' + d.packs.gap.missing + ' missing.</div>';
+  } else {
   const packs = d.packs && d.packs.top ? d.packs.top : [];
   if (packs.length) {
     h += '<h3>Best Packs to Fill Your Binder</h3>';
@@ -1440,6 +1468,7 @@ function buildStats() {
       '</tbody></table>';
     if (d.packs.gap) h += '<div class="gapnote">' + esc(d.packs.gap.name) + ' is the biggest gap: ' + d.packs.gap.missing + ' missing.</div>';
     h += '<p class="sub" style="margin-top:8px">Ranked by the chance a pack contains at least one Pokémon you still need. Pull rates are community estimates.</p>';
+  }
   }
   h += '<h3>Card Stories &amp; Logged Cards</h3><div class="stories">';
   for (const n of [25, 611]) {
@@ -1581,6 +1610,23 @@ function poolForFilter() {
   if (filter === 'owned') return MON.filter(m => m.owned);
   return MON.slice();
 }
+
+function possiblePackHTML(p) {
+  if (!p) return '';
+  const nums = (p.missingList || []).slice(0, 24);
+  const more = (p.missingList || []).length - nums.length;
+  return '<section class="packcard"><div class="pctag">Possible Pack · 0 logged</div><h3>' + esc(p.name) + '</h3>' +
+    '<div class="pcgrid">' +
+    '<div><b>' + money(p.price) + '</b><span>Pack market price</span></div>' +
+    '<div><b>' + p.missing + '</b><span>Missing Pokédex species in this set</span></div>' +
+    '<div><b>' + (p.p * 100).toFixed(1) + '%</b><span>Chance of a new Pokémon per pack</span></div>' +
+    '<div><b>' + Number(p.avg).toFixed(2) + '</b><span>Avg new missing Pokémon per pack</span></div>' +
+    '</div>' +
+    (nums.length ? '<p class="misslab">Some missing Pokédex numbers you could pull</p><div class="missnums">' +
+      nums.map(n => '<span>#' + String(n).padStart(3, '0') + '</span>').join('') +
+      (more > 0 ? '<span>+' + more + ' more</span>' : '') + '</div>' : '<p class="misslab">No missing Pokédex species left in this set.</p>') +
+    '</section>';
+}
 function renderSorted() {
   if (!DATA) return;
   const body = $('sortBody'), chips = $('setChips'), bar = $('sortBar');
@@ -1612,26 +1658,39 @@ function renderSorted() {
       const logged = MON.filter(m => m.owned && m.card && m.set);
       const groups = new Map();
       for (const m of logged) { if (!groups.has(m.set)) groups.set(m.set, []); groups.get(m.set).push(m); }
+      const affordable = (DATA.standardPacks && DATA.standardPacks.included) || [];
+      const packByName = new Map(affordable.map(p => [p.name, p]));
       const sets = [...groups.entries()].map(([name, arr]) => {
         arr.sort((a, b) => cardNumKey(a) - cardNumKey(b) || a.n - b.n);
-        return {name, arr, value: sumValue(arr)};
-      }).sort((a, b) => a.name.localeCompare(b.name, 'en', {numeric: true, sensitivity: 'base'}));
-      if (setChip && !groups.has(setChip)) setChip = null;
+        return {name, arr, value: sumValue(arr), possible: false, pack: packByName.get(name) || null};
+      });
+      for (const p of affordable) {
+        if (!groups.has(p.name)) sets.push({name: p.name, arr: [], value: 0, possible: true, pack: p});
+      }
+      sets.sort((a, b) => a.name.localeCompare(b.name, 'en', {numeric: true, sensitivity: 'base'}));
+      if (setChip && !sets.some(g => g.name === setChip)) setChip = null;
       const unlogged = MON.filter(m => m.owned && !(m.card && m.set));
       $('chipStrip').hidden = false;
+      const chipExtra = (g) => g.pack ? '<small class="pst">~' + money(g.pack.price) + '/pack · ' + g.pack.missing + ' missing · ' + (g.pack.p * 100).toFixed(0) + '%</small>' : '';
       chips.innerHTML = '<button type="button" data-set="" aria-pressed="' + (!setChip) + '">All Sets<small>' + sets.length + '</small></button>' +
-        sets.map(g => '<button type="button" data-set="' + esc(g.name) + '" aria-pressed="' + (setChip === g.name) + '">' + esc(g.name) + '<small>' + g.arr.length + '</small></button>').join('');
+        sets.map(g => '<button type="button" class="' + (g.possible ? 'possible' : '') + '" data-set="' + esc(g.name) + '" aria-pressed="' + (setChip === g.name) + '">' + esc(g.name) + '<small>' + (g.possible ? 'Possible Pack' : g.arr.length) + '</small>' + chipExtra(g) + '</button>').join('');
       const shown = setChip ? sets.filter(g => g.name === setChip) : sets;
       const shownCards = shown.reduce((a, g) => a.concat(g.arr), []);
       shownCards.forEach(m => seq.push(m.n));
       const showUnlogged = !setChip && unlogged.length > 0;
       if (showUnlogged && unloggedOpen) unlogged.forEach(m => seq.push(m.n));
+      const loggedSetCount = sets.filter(g => !g.possible).length;
+      const possibleCount = sets.filter(g => g.possible).length;
       bar.innerHTML = '<span class="st">Booster Pack' + (setChip ? ': ' + esc(setChip) : '') + '</span>' +
-        '<span class="sd">' + (setChip ? '' : sets.length + ' sets · ') + shownCards.length + ' logged card' + (shownCards.length === 1 ? '' : 's') +
+        '<span class="sd">' + (setChip ? '' : loggedSetCount + ' logged sets' + (possibleCount ? ' · ' + possibleCount + ' possible pack' + (possibleCount === 1 ? '' : 's') : '') + ' · ') + shownCards.length + ' logged card' + (shownCards.length === 1 ? '' : 's') +
         ' · total <b>' + money(sumValue(shownCards)) + '</b>' + (showUnlogged ? ' · ' + unlogged.length + ' owned without a logged set' : '') + '</span>' +
         '<button type="button" class="btn backbtn" data-back>↩ Back to Binder</button>';
-      html = shown.map(g => '<section class="setsec"><div class="sethead"><span class="sn">' + esc(g.name) + '</span>' +
-        '<span class="sm">' + g.arr.length + ' card' + (g.arr.length === 1 ? '' : 's') + ' · <b>' + money(g.value) + '</b></span></div>' + sortGrid(g.arr) + '</section>').join('');
+      html = shown.map(g => {
+        if (g.possible) return possiblePackHTML(g.pack);
+        const meta = g.pack ? '<span class="packmeta">~' + money(g.pack.price) + '/pack · ' + g.pack.missing + ' missing Pokémon · ' + (g.pack.p * 100).toFixed(1) + '% new/pack · avg ' + Number(g.pack.avg).toFixed(2) + ' new/pack</span>' : '';
+        return '<section class="setsec"><div class="sethead"><span class="sn">' + esc(g.name) + '</span>' +
+          '<span class="sm">' + g.arr.length + ' card' + (g.arr.length === 1 ? '' : 's') + ' · <b>' + money(g.value) + '</b></span>' + meta + '</div>' + sortGrid(g.arr) + '</section>';
+      }).join('');
       if (showUnlogged) {
         html += '<details class="setsec unlogged" id="unloggedSec"' + (unloggedOpen ? ' open' : '') + '><summary><span class="sn">Set not logged yet</span>' +
           '<span class="sm">' + unlogged.length + ' owned Pokémon without an exact card logged</span></summary>' + sortGrid(unlogged) + '</details>';
