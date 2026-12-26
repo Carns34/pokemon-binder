@@ -436,6 +436,45 @@ body.single .valuepill{font-size:13px;padding:5px 8px}
 .vrow.hot{border-color:#b8953f;background:linear-gradient(160deg,#2e2817,#211d12)}
 .vrow.hot .vp{color:#ffe7a3}
 
+/* ================= custom cover artwork ================= */
+.coverstack{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%;max-height:100%}
+.cover.coverimg{display:block;position:relative;flex:0 0 auto;padding:0;border:0;background:#0b0a08;overflow:hidden;
+  border-radius:5px 12px 12px 5px;cursor:pointer;
+  box-shadow:0 26px 50px rgba(0,0,0,.75), 0 4px 12px rgba(0,0,0,.6), 0 0 0 1px rgba(232,193,90,.28), inset 0 0 0 1px rgba(255,255,255,.04)}
+.cover.coverimg:hover{transform:translateY(-3px);box-shadow:0 32px 60px rgba(0,0,0,.8), 0 4px 12px rgba(0,0,0,.6), 0 0 0 1px rgba(232,193,90,.45)}
+.cover.coverimg .coverart{display:block;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none;user-select:none;pointer-events:none}
+.cover.coverimg .coverspine{position:absolute;left:0;top:0;bottom:0;width:4.5%;pointer-events:none;border-radius:5px 0 0 5px;
+  background:linear-gradient(90deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.28) 35%,rgba(255,255,255,.07) 70%,rgba(0,0,0,.18) 88%,rgba(0,0,0,0) 100%)}
+.coverbar{flex:0 0 auto;display:flex;align-items:center;gap:10px;max-width:96vw;padding:5px 6px 5px 16px;border-radius:999px;
+  background:rgba(18,18,22,.78);border:1px solid rgba(232,193,90,.32);box-shadow:0 8px 22px rgba(0,0,0,.55);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);white-space:nowrap}
+.coverbar .cstats{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;color:#efe6cf;margin:0;border:0;padding:0;background:none;border-radius:0}
+.coverbar .cstats b{color:#ffe7a3}
+.coverbar .cstats .est{color:#ffe7a3;font-weight:700}
+.coverbar .copen{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;border:0;cursor:pointer;font-size:14px;font-weight:700;color:#1a1405;
+  background:linear-gradient(160deg,#f3d98a,#c9a13f);border-radius:999px;padding:7px 18px;box-shadow:0 3px 8px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.5)}
+.coverbar .copen:hover{filter:brightness(1.06)}
+.coverbar .copen:focus-visible{outline:2px solid #fff1bf;outline-offset:2px}
+body.single .coverbar{gap:8px;padding:4px 5px 4px 12px}
+body.single .coverbar .cstats{font-size:12.5px}
+body.single .coverbar .copen{font-size:13px;padding:6px 14px}
+
+/* ================= price tags (TCG Card Shop Simulator style) ================= */
+.ptag{position:absolute;left:50%;bottom:3.2%;transform:translateX(-50%);z-index:4;pointer-events:none;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-weight:800;line-height:1;
+  font-size:clamp(8.5px,calc(var(--pw,600px)*.0245),15px);letter-spacing:.1px;font-variant-numeric:tabular-nums;white-space:nowrap;
+  padding:.34em .62em .36em;border-radius:999px;color:#f4f4f6;
+  background:rgba(8,8,11,.82);border:1px solid rgba(255,255,255,.28);
+  box-shadow:0 1px 3px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.08);
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.ptag.mid{color:#fff;background:rgba(30,32,40,.9);border-color:rgba(214,220,232,.85);
+  box-shadow:0 1px 3px rgba(0,0,0,.75), 0 0 0 1px rgba(255,255,255,.08), inset 0 1px 0 rgba(255,255,255,.25)}
+.ptag.hot{color:#2a1c00;background:linear-gradient(160deg,#ffe9a3,#f0c14b 55%,#d39a22);border-color:#fff1bf;
+  box-shadow:0 1px 4px rgba(0,0,0,.8), 0 0 8px rgba(240,193,75,.65)}
+.listgrid .ptag{font-size:11.5px;bottom:4%}
+.listgrid .slot{container-type:inline-size}
+body.single .ptag{font-size:clamp(8px,calc(var(--pw,380px)*.027),13px)}
+
 @media (prefers-reduced-motion:reduce){
   .vcard,.vcard.tilting,.cover,.overlay,.drawer,.recent img{transition:none}
   .vcard .holo,.vcard .glare{display:none}
@@ -479,18 +518,16 @@ body.single .valuepill{font-size:13px;padding:5px 8px}
   <button class="edge next" id="edgeNext" aria-label="Turn to next page"><span>›</span></button>
   <div class="listwrap" id="listwrap"><div class="listhead" id="listhead"></div><div class="listgrid" id="listgrid"></div></div>
   <div class="coverwrap" id="coverwrap" hidden>
-    <button class="cover" id="cover" type="button" aria-label="Carns Card Collection binder cover. Open binder">
-      <span class="spineedge" aria-hidden="true"></span><span class="stitch" aria-hidden="true"></span>
-      <span class="inner">
-        <span class="ball" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#f4f4f4" stroke="#1a1a1a" stroke-width="3"/><path d="M2 32a30 30 0 0 1 60 0z" fill="#e3352d"/><path d="M2 32h60" stroke="#1a1a1a" stroke-width="4"/><circle cx="32" cy="32" r="9" fill="#fff" stroke="#1a1a1a" stroke-width="4"/><circle cx="32" cy="32" r="4" fill="#fff" stroke="#999" stroke-width="1.5"/></svg></span>
-        <span class="ctitle">Carns Card Collection</span>
-        <span class="csub">National Pokédex Binder</span>
+    <div class="coverstack" id="coverstack">
+      <button class="cover coverimg" id="cover" type="button" aria-label="Carns Pokédex binder cover. Open binder">
+        <img class="coverart" src="cover.webp" width="1103" height="1426" alt="Carns Pokédex — The National Collection" draggable="false" decoding="async" fetchpriority="high">
+        <span class="coverspine" aria-hidden="true"></span>
+      </button>
+      <div class="coverbar" id="coverbar">
         <span class="cstats" id="coverStats">Loading…</span>
-        <span class="cvalue" id="coverValue" hidden></span>
-        <span class="copen">Open Binder</span>
-        <span class="chint">Tap the cover or press Enter</span>
-      </span>
-    </button>
+        <button class="copen" id="coverOpen" type="button">Open Binder</button>
+      </div>
+    </div>
   </div>
   <div class="hint">Click the arrows or page edges, use ← → keys, or swipe to turn pages</div>
 </main>
@@ -576,8 +613,16 @@ function slotHTML(n, eager) {
             '<div class="nm">' + name + '</div>' +
             '<div class="num">' + n + '/' + TOTAL + '</div>';
   }
+  if (tcg && typeof m.price === 'number') inner += priceTagHTML(m);
   const label = '#' + n + ' ' + m.name + ', ' + (tcg ? 'owned' + (m.code ? ' (card ' + m.code + (m.set ? ', ' + m.set : '') + ')' : '') : half ? 'owned (Korean card, wants English copy)' : m.owned ? 'owned' : 'missing');
-  return '<div class="slot ' + cls + '" data-n="' + n + '" role="img" aria-label="' + esc(label) + '"><div class="card ' + cls + '">' + inner + '</div></div>';
+  const ptxt = (tcg && typeof m.price === 'number') ? ', TCGplayer market ' + money(m.price) : '';
+  return '<div class="slot ' + cls + '" data-n="' + n + '" role="img" aria-label="' + esc(label + ptxt) + '"><div class="card ' + cls + '">' + inner + '</div></div>';
+}
+function priceTagHTML(m) {
+  const P = pricingOf();
+  const thr = P && typeof P.threshold === 'number' ? P.threshold : 20;
+  const tier = m.price >= thr ? ' hot' : m.price >= 2 ? ' mid' : '';
+  return '<span class="ptag' + tier + '" aria-hidden="true">' + (tier === ' hot' ? '★ ' : '') + money(m.price) + '</span>';
 }
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
@@ -1104,9 +1149,12 @@ $('scrubber').addEventListener('change', scrubCommit);
 function sizeCover() {
   const c = $('cover');
   const w = $('coverwrap');
-  const availW = w.clientWidth - 28, availH = w.clientHeight - 28;
-  const ar = 0.72;
-  let cw = Math.min(availW, availH * ar, 460), ch = cw / ar;
+  const pad = single ? 8 : 14;
+  const bar = $('coverbar');
+  const barH = (bar ? bar.offsetHeight : 40) + 10;
+  const availW = w.clientWidth - pad * 2, availH = w.clientHeight - pad * 2 - barH;
+  const ar = 1103 / 1426;
+  let cw = Math.min(availW, availH * ar, 560), ch = cw / ar;
   if (ch > availH) { ch = availH; cw = ch * ar; }
   c.style.width = Math.floor(cw) + 'px';
   c.style.height = Math.floor(ch) + 'px';
@@ -1130,6 +1178,7 @@ function hideCover() {
 }
 function openFromCover() { hideCover(); page = 1; render(); }
 $('cover').addEventListener('click', openFromCover);
+$('coverOpen').addEventListener('click', openFromCover);
 $('coverBtn').addEventListener('click', () => { if (coverShown) openFromCover(); else showCover(); });
 
 /* ---------- card viewer ---------- */
@@ -1456,11 +1505,9 @@ fetch('data.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error('
   $('scrubber').max = PAGES;
   updateScrubber();
   const pctC = d.owned / TOTAL * 100;
-  $('coverStats').innerHTML = '<b>' + fmt(d.owned) + ' / ' + fmt(TOTAL) + '</b> · ' + pctC.toFixed(1) + '%';
+  $('coverStats').innerHTML = '<b>' + fmt(d.owned) + ' / ' + fmt(TOTAL) + '</b> · ' + pctC.toFixed(1) + '%' +
+    (d.pricing && typeof d.pricing.total === 'number' ? ' · <span class="est">Est. ' + money(d.pricing.total) + '</span>' : '');
   if (d.pricing && typeof d.pricing.total === 'number') {
-    const cv = $('coverValue');
-    cv.innerHTML = 'Est. Value: <b>' + money(d.pricing.total) + '</b> · ' + d.pricing.priced + ' priced';
-    cv.hidden = false;
     const vp = $('valuePill');
     vp.textContent = money(d.pricing.total);
     vp.setAttribute('aria-label', 'Estimated binder value ' + money(d.pricing.total) + ' (TCGplayer). Open stats');
