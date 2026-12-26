@@ -239,6 +239,14 @@ body.single .hint{display:none}
 .regions button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;background:#1c1c22;border:1px solid #2e2e37;border-radius:999px;
   padding:3px 12px;cursor:pointer;font-size:12.5px;line-height:1.2;color:#cfcfd6;transition:background .15s,border-color .15s,color .15s}
 .regions button small{font-size:10px;color:#85858f}
+.regions button .rp{display:flex;align-items:center;gap:5px;margin-top:2px;width:100%;justify-content:center}
+.regions button .rpb{flex:1 1 auto;min-width:34px;max-width:52px;height:4px;border-radius:3px;background:#2b2b33;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
+.regions button .rpb i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#2fa86a,#5fe39a)}
+.regions button .rpc{font-size:10px;font-weight:700;color:#b9b9c2;white-space:nowrap;font-variant-numeric:tabular-nums}
+.regions button.active .rpb{background:#3a3422}
+.regions button.active .rpc{color:#ffe7a3}
+body.single .regions button .rpb{min-width:30px;max-width:44px}
+body.single .regions button .rpc{font-size:9.5px}
 .regions button:hover{background:#27272f;color:#fff}
 .regions button.active{background:linear-gradient(160deg,#3a3320,#2a2618);border-color:#b8953f;color:#ffe7a3}
 .regions button.active small{color:#e8c979}
@@ -975,8 +983,16 @@ const fmt = (n) => n.toLocaleString('en-US');
 
 /* ---------- regions ---------- */
 function buildRegions() {
-  $('regions').innerHTML = regionsOf().map((r, i) => '<button type="button" data-region="' + i + '" aria-label="Jump to ' + esc(r.name) + ', #' + r.from + ' to #' + r.to + '">' +
-    esc(r.name) + '<small>#' + r.from + '–' + r.to + '</small></button>').join('');
+  $('regions').innerHTML = regionsOf().map((r, i) => {
+    // live owned count from the binder data (fall back to the precomputed region stats)
+    let owned = 0, total = 0;
+    for (let n = r.from; n <= r.to && n <= MON.length; n++) { total++; if (MON[n - 1] && MON[n - 1].owned) owned++; }
+    if (!total) { owned = r.owned || 0; total = r.total || (r.to - r.from + 1); }
+    const pct = total ? owned / total * 100 : 0;
+    return '<button type="button" data-region="' + i + '" aria-label="Jump to ' + esc(r.name) + ', #' + r.from + ' to #' + r.to + ', ' + owned + ' of ' + total + ' owned">' +
+      esc(r.name) + '<small>#' + r.from + '–' + r.to + '</small>' +
+      '<span class="rp" aria-hidden="true"><span class="rpb"><i style="width:' + pct.toFixed(1) + '%"></i></span><span class="rpc">' + owned + '/' + total + '</span></span></button>';
+  }).join('');
 }
 function visibleDexRange() {
   const last = isSpread() ? Math.min(page + 1, PAGES) : page;
