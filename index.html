@@ -475,6 +475,52 @@ body.single .coverbar .copen{font-size:13px;padding:6px 14px}
 .listgrid .slot{container-type:inline-size}
 body.single .ptag{font-size:clamp(8px,calc(var(--pw,380px)*.027),13px)}
 
+/* ================= sorting ================= */
+@media (min-width:901px){.search input{width:140px}}
+.sortsel{background:#101014;border:1px solid #35353e;border-radius:8px;padding:6px 6px;font-size:13px;cursor:pointer;max-width:190px;color:#e6e6ec}
+.sortsel:hover{border-color:#4a4a56}
+body.single .sortsel{font-size:13px;padding:5px 4px;max-width:46vw;flex:0 1 auto}
+.sortwrap{display:none;position:absolute;inset:0;overflow:auto;padding:10px 56px 24px;-webkit-overflow-scrolling:touch;z-index:16}
+body.sorted .sortwrap{display:block}
+body.sorted .binder,body.sorted .edge,body.sorted .listwrap,body.sorted .hint{display:none}
+body.sorted .scrub{opacity:.4;pointer-events:none}
+body.single .sortwrap{padding:8px 8px 20px}
+.sortbar{max-width:1240px;margin:0 auto 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  background:#17171c;border:1px solid #2e2e37;border-radius:12px;padding:8px 12px}
+.sortbar .st{font-size:14px;font-weight:700;color:#fff}
+.sortbar .sd{font-size:12.5px;color:var(--muted)}
+.sortbar .sd b{color:#ffe7a3;font-weight:700}
+.sortbar .backbtn{margin-left:auto;font-size:12.5px;padding:5px 10px;white-space:nowrap}
+.setchips{max-width:1240px;margin:0 auto 12px;display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.setchips::-webkit-scrollbar{display:none}
+.setchips[hidden]{display:none}
+.setchips button{flex:0 0 auto;background:#1c1c22;border:1px solid #2e2e37;border-radius:999px;padding:4px 11px;font-size:12.5px;color:#cfcfd6;cursor:pointer;white-space:nowrap}
+.setchips button small{color:#8d8d97;margin-left:4px;font-variant-numeric:tabular-nums}
+.setchips button:hover{background:#27272f;color:#fff}
+.setchips button[aria-pressed=true]{background:linear-gradient(160deg,#3a3320,#2a2618);border-color:#b8953f;color:#ffe7a3}
+.setchips button[aria-pressed=true] small{color:#e8c979}
+.sortgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px;max-width:1240px;margin:0 auto}
+body.single .sortgrid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+.sortgrid .slot{aspect-ratio:63/88;cursor:zoom-in}
+.sortgrid .slot .ptag{font-size:11.5px;bottom:4%}
+.sortgrid .slot.missing .card{opacity:.85}
+.setsec{max-width:1240px;margin:0 auto 18px}
+.sethead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 8px;padding:6px 10px;border-radius:10px;
+  background:linear-gradient(90deg,rgba(232,193,90,.14),rgba(232,193,90,.02));border-left:3px solid #b8953f}
+.sethead .sn{font-size:15px;font-weight:800;color:#ffe7a3}
+.sethead .sm{font-size:12.5px;color:#cfcfd6}
+.sethead .sm b{color:#7ee8ad}
+.setsec .sortgrid{margin:0}
+details.setsec.unlogged{border:1px dashed #3a3a44;border-radius:12px;padding:6px 10px 10px}
+details.setsec.unlogged > summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:4px 0}
+details.setsec.unlogged > summary::-webkit-details-marker{display:none}
+details.setsec.unlogged > summary::before{content:"▸";color:var(--muted);font-size:12px}
+details.setsec.unlogged[open] > summary::before{content:"▾"}
+details.setsec.unlogged > summary .sn{font-size:14px;font-weight:700;color:#d6d6dc}
+details.setsec.unlogged > summary .sm{font-size:12.5px;color:var(--muted)}
+details.setsec.unlogged .sortgrid{margin-top:8px}
+.sortnote{max-width:1240px;margin:0 auto 10px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid #33333c;color:var(--muted);font-size:13px}
+
 @media (prefers-reduced-motion:reduce){
   .vcard,.vcard.tilting,.cover,.overlay,.drawer,.recent img{transition:none}
   .vcard .holo,.vcard .glare{display:none}
@@ -505,6 +551,12 @@ body.single .ptag{font-size:clamp(8px,calc(var(--pw,380px)*.027),13px)}
       <button data-filter="missing" aria-pressed="false">Missing</button>
       <button data-filter="owned" aria-pressed="false">Owned</button>
     </div>
+    <select id="sortSelect" class="sortsel" aria-label="Sort cards" title="Sort cards">
+      <option value="dex">Sort: Pokédex #</option>
+      <option value="val-desc">Sort: Value (High → Low)</option>
+      <option value="val-asc">Sort: Value (Low → High)</option>
+      <option value="set">Sort: Booster Pack</option>
+    </select>
     <button class="btn valuepill" id="valuePill" hidden aria-haspopup="dialog" aria-controls="statsOv" title="Estimated binder value (TCGplayer market prices). Open stats"></button>
     <button class="btn" id="statsBtn" aria-haspopup="dialog" aria-controls="statsOv">📊 Stats</button>
   </div>
@@ -517,6 +569,11 @@ body.single .ptag{font-size:clamp(8px,calc(var(--pw,380px)*.027),13px)}
   <div class="binder" id="binder" data-filter="all"></div>
   <button class="edge next" id="edgeNext" aria-label="Turn to next page"><span>›</span></button>
   <div class="listwrap" id="listwrap"><div class="listhead" id="listhead"></div><div class="listgrid" id="listgrid"></div></div>
+  <div class="sortwrap" id="sortwrap" hidden>
+    <div class="sortbar" id="sortBar"></div>
+    <div class="setchips" id="setChips" hidden aria-label="Filter by booster pack"></div>
+    <div class="sortbody" id="sortBody"></div>
+  </div>
   <div class="coverwrap" id="coverwrap" hidden>
     <div class="coverstack" id="coverstack">
       <button class="cover coverimg" id="cover" type="button" aria-label="Carns Pokédex binder cover. Open binder">
@@ -1486,6 +1543,161 @@ const _goToPage = goToPage;
 goToPage = function (p, h) { hideCover(); _goToPage(p, h); };
 document.querySelectorAll('.filter button').forEach(b => b.addEventListener('click', () => hideCover(), true));
 window.addEventListener('resize', () => { if (coverShown) sizeCover(); if (viewerOpen()) sizeViewerCard(); });
+
+
+/* ---------- sorting (Pokédex # / value / booster pack) ---------- */
+let sortMode = 'dex';
+let setChip = null;          // selected set in Booster Pack view (null = all)
+let sortedSeq = null;        // viewer browsing order while sorted
+let unloggedOpen = false;
+const sortActive = () => sortMode !== 'dex';
+const isPriced = (m) => typeof m.price === 'number';
+const SORT_LABEL = {'val-desc': 'Value (High → Low)', 'val-asc': 'Value (Low → High)', 'set': 'Booster Pack'};
+function cardNumKey(m) {
+  const s = String(m.code || '').split('/')[0];
+  const x = parseInt(s.replace(/\D+/g, ''), 10);
+  return Number.isFinite(x) ? x : m.n;
+}
+function sortSlot(m) {
+  return slotHTML(m.n, false).replace('<div class="slot ', '<div tabindex="0" data-jump="' + m.n + '" class="slot ');
+}
+function sortGrid(items) { return '<div class="sortgrid">' + items.map(sortSlot).join('') + '</div>'; }
+function sumValue(items) { return items.reduce((a, m) => a + (isPriced(m) ? m.price : 0), 0); }
+function poolForFilter() {
+  if (filter === 'missing') return MON.filter(m => !m.owned);
+  if (filter === 'owned') return MON.filter(m => m.owned);
+  return MON.slice();
+}
+function renderSorted() {
+  if (!DATA) return;
+  const body = $('sortBody'), chips = $('setChips'), bar = $('sortBar');
+  const seq = [];
+  let html = '';
+  chips.hidden = true;
+  const fLabel = filter === 'missing' ? 'Missing' : filter === 'owned' ? 'Owned' : 'Binder';
+  if (sortMode === 'val-desc' || sortMode === 'val-asc') {
+    const dir = sortMode === 'val-desc' ? -1 : 1;
+    const pool = poolForFilter();
+    const priced = pool.filter(isPriced).sort((a, b) => dir * (a.price - b.price) || a.n - b.n);
+    const rest = pool.filter(m => !isPriced(m));
+    const items = priced.concat(rest);
+    items.forEach(m => seq.push(m.n));
+    const ownedN = items.filter(m => m.owned).length;
+    bar.innerHTML = '<span class="st">' + SORT_LABEL[sortMode] + '</span>' +
+      '<span class="sd">' + fLabel + ' · ' + items.length + ' Pokémon · ' + priced.length + ' priced · total <b>' + money(sumValue(priced)) + '</b>' +
+      (rest.length ? ' · ' + rest.length + (filter === 'missing' ? '' : ' unpriced') + ' after' : '') + '</span>' +
+      '<button type="button" class="btn backbtn" data-back>↩ Back to Binder</button>';
+    html = items.length ? sortGrid(items) : '<p class="sortnote">No cards to show.</p>';
+  } else if (sortMode === 'set') {
+    if (filter === 'missing') {
+      const items = MON.filter(m => !m.owned);
+      items.forEach(m => seq.push(m.n));
+      bar.innerHTML = '<span class="st">Booster Pack</span><span class="sd">Missing · ' + items.length + ' Pokémon</span>' +
+        '<button type="button" class="btn backbtn" data-back>↩ Back to Binder</button>';
+      html = '<p class="sortnote">Booster packs / sets are tracked for logged exact cards you own, so missing Pokémon are listed by Pokédex #.</p>' + sortGrid(items);
+    } else {
+      const logged = MON.filter(m => m.owned && m.card && m.set);
+      const groups = new Map();
+      for (const m of logged) { if (!groups.has(m.set)) groups.set(m.set, []); groups.get(m.set).push(m); }
+      const sets = [...groups.entries()].map(([name, arr]) => {
+        arr.sort((a, b) => cardNumKey(a) - cardNumKey(b) || a.n - b.n);
+        return {name, arr, value: sumValue(arr)};
+      }).sort((a, b) => a.name.localeCompare(b.name, 'en', {numeric: true, sensitivity: 'base'}));
+      if (setChip && !groups.has(setChip)) setChip = null;
+      const unlogged = MON.filter(m => m.owned && !(m.card && m.set));
+      chips.hidden = false;
+      chips.innerHTML = '<button type="button" data-set="" aria-pressed="' + (!setChip) + '">All Sets<small>' + sets.length + '</small></button>' +
+        sets.map(g => '<button type="button" data-set="' + esc(g.name) + '" aria-pressed="' + (setChip === g.name) + '">' + esc(g.name) + '<small>' + g.arr.length + '</small></button>').join('');
+      const shown = setChip ? sets.filter(g => g.name === setChip) : sets;
+      const shownCards = shown.reduce((a, g) => a.concat(g.arr), []);
+      shownCards.forEach(m => seq.push(m.n));
+      const showUnlogged = !setChip && unlogged.length > 0;
+      if (showUnlogged && unloggedOpen) unlogged.forEach(m => seq.push(m.n));
+      bar.innerHTML = '<span class="st">Booster Pack' + (setChip ? ': ' + esc(setChip) : '') + '</span>' +
+        '<span class="sd">' + (setChip ? '' : sets.length + ' sets · ') + shownCards.length + ' logged card' + (shownCards.length === 1 ? '' : 's') +
+        ' · total <b>' + money(sumValue(shownCards)) + '</b>' + (showUnlogged ? ' · ' + unlogged.length + ' owned without a logged set' : '') + '</span>' +
+        '<button type="button" class="btn backbtn" data-back>↩ Back to Binder</button>';
+      html = shown.map(g => '<section class="setsec"><div class="sethead"><span class="sn">' + esc(g.name) + '</span>' +
+        '<span class="sm">' + g.arr.length + ' card' + (g.arr.length === 1 ? '' : 's') + ' · <b>' + money(g.value) + '</b></span></div>' + sortGrid(g.arr) + '</section>').join('');
+      if (showUnlogged) {
+        html += '<details class="setsec unlogged" id="unloggedSec"' + (unloggedOpen ? ' open' : '') + '><summary><span class="sn">Set not logged yet</span>' +
+          '<span class="sm">' + unlogged.length + ' owned Pokémon without an exact card logged</span></summary>' + sortGrid(unlogged) + '</details>';
+      }
+    }
+  }
+  body.innerHTML = html;
+  sortedSeq = seq;
+}
+function applySort() {
+  const on = sortActive();
+  if (on) hideCover();
+  document.body.classList.toggle('sorted', on);
+  $('sortwrap').hidden = !on;
+  $('sortSelect').value = sortMode;
+  if (on) { renderSorted(); $('sortwrap').scrollTop = 0; }
+  else { sortedSeq = null; applyMode(); render(); sizeBinder(); }
+}
+function setSort(mode) {
+  sortMode = ['dex', 'val-desc', 'val-asc', 'set'].includes(mode) ? mode : 'dex';
+  if (sortMode !== 'set') setChip = null;
+  applySort();
+}
+function exitSort() { if (sortActive()) { sortMode = 'dex'; setChip = null; applySort(); } }
+$('sortSelect').addEventListener('change', () => setSort($('sortSelect').value));
+$('sortBar').addEventListener('click', (e) => { if (e.target.closest('[data-back]')) setSort('dex'); });
+$('setChips').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-set]');
+  if (!b) return;
+  setChip = b.dataset.set || null;
+  renderSorted();
+  $('sortwrap').scrollTop = 0;
+});
+$('sortBody').addEventListener('click', (e) => {
+  const s = e.target.closest('[data-jump]');
+  if (s) { openViewer(+s.dataset.jump, true); return; }
+});
+$('sortBody').addEventListener('toggle', (e) => {
+  if (e.target && e.target.id === 'unloggedSec') { unloggedOpen = e.target.open; renderSorted(); }
+}, true);
+$('sortBody').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const s = e.target.closest('[data-jump]');
+  if (s) { e.preventDefault(); openViewer(+s.dataset.jump, true); }
+});
+// filter buttons re-render the sorted view
+document.querySelectorAll('.filter button').forEach(b => b.addEventListener('click', () => { if (sortActive()) renderSorted(); }));
+// jumping somewhere (search, regions, scrubber, stats) returns to the Pokédex binder
+const _jumpToSort = jumpTo;
+jumpTo = function (n) { exitSort(); _jumpToSort(n); };
+const _jumpRegionSort = jumpRegion;
+jumpRegion = function (i) { exitSort(); _jumpRegionSort(i); };
+const _goToPageSort = goToPage;
+goToPage = function (p, h) { exitSort(); _goToPageSort(p, h); };
+const _scrubSort = scrubCommit;
+scrubCommit = function () { exitSort(); _scrubSort(); };
+$('scrubber').addEventListener('change', () => { if (sortActive()) { exitSort(); } });
+const _turnSort = turn;
+turn = function (dir) { if (sortActive() && !overlayOpen()) return; _turnSort(dir); };
+// viewer: browse in the sorted order while a sort is active
+const _fillViewerSort = fillViewer;
+fillViewer = function (n) {
+  _fillViewerSort(n);
+  if (sortActive() && sortedSeq) {
+    const i = sortedSeq.indexOf(n);
+    if (i >= 0) {
+      $('vPrev').disabled = i <= 0;
+      $('vNext').disabled = i >= sortedSeq.length - 1;
+    }
+  }
+};
+const _stepViewerSort = stepViewer;
+stepViewer = function (d) {
+  if (sortActive() && sortedSeq && viewN != null) {
+    const i = sortedSeq.indexOf(viewN);
+    if (i >= 0) { const j = i + d; if (j >= 0 && j < sortedSeq.length) fillViewer(sortedSeq[j]); return; }
+  }
+  _stepViewerSort(d);
+};
 
 /* ---------- boot ---------- */
 fetch('data.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error('data.json ' + r.status); return r.json(); }).then(d => {
