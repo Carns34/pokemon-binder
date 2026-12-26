@@ -397,6 +397,45 @@ body.cover .scrub{opacity:.55}
 .recent img{width:74px;height:103px;object-fit:contain;border-radius:5px;display:block;box-shadow:0 3px 8px rgba(0,0,0,.6);transition:transform .15s}
 .recent button:hover img{transform:translateY(-3px)}
 .recent button span{display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ================= TCGplayer pricing ================= */
+.cover .cvalue{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:clamp(12px,1.9vw,15px);color:#efe6cf;margin-top:2.5%;
+  border:1px solid rgba(232,193,90,.28);border-radius:999px;padding:4px 14px;background:rgba(0,0,0,.28);white-space:nowrap}
+.cover .cvalue b{color:#ffe7a3}
+.cover .cvalue[hidden]{display:none}
+.valuepill{border-color:#8a7232;background:linear-gradient(160deg,#3a3320,#26210f);color:#ffe7a3;font-weight:800;white-space:nowrap;
+  font-variant-numeric:tabular-nums;padding:6px 10px}
+.valuepill:hover{background:linear-gradient(160deg,#4a4128,#322b14)}
+.valuepill[hidden]{display:none}
+body.single .valuepill{font-size:13px;padding:5px 8px}
+.vprice{margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(63,191,127,.09);border:1px solid rgba(63,191,127,.32);font-size:14px}
+.vprice[hidden]{display:none}
+.vprice .vp-main{color:#e9f8ef}
+.vprice .vp-main b{color:#7ee8ad;font-size:16px;font-variant-numeric:tabular-nums}
+.vprice .vp-var{color:var(--muted);font-size:12.5px}
+.vprice .vp-link{display:inline-block;margin-top:5px;color:#9fd3ff;font-size:13px;text-decoration:none}
+.vprice .vp-link:hover{text-decoration:underline}
+.vprice .vp-trade{display:inline-block;margin-top:7px;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;color:#1a1405;
+  background:linear-gradient(160deg,#f6dd8e,#d4a93f);box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.vprice.unpriced{background:rgba(255,255,255,.04);border-color:#33333c;color:var(--muted);font-size:13px}
+@media (max-width:760px){.vprice{margin-top:7px;padding:6px 10px;font-size:13px}.vprice .vp-main b{font-size:15px}}
+.vtiles{margin-top:0}
+.tile.money .v{color:#ffe7a3}
+.vnote2{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
+.tradebox{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(232,193,90,.08);border:1px solid rgba(232,193,90,.3);font-size:13px}
+.tradebox .tt{font-weight:700;color:#ffe7a3}
+.tradebox .none{color:var(--muted);margin-top:4px}
+.vlist{display:grid;gap:6px;margin-top:8px}
+.vrow{display:grid;grid-template-columns:26px 38px 1fr auto;align-items:center;gap:10px;width:100%;text-align:left;background:#1d1d23;
+  border:1px solid #2e2e37;border-radius:10px;padding:5px 10px 5px 6px;cursor:pointer}
+.vrow:hover{background:#25252d}
+.vrow .vr{font-size:12px;color:var(--gold);font-weight:800;text-align:center}
+.vrow img{width:38px;height:53px;object-fit:contain;border-radius:3px}
+.vrow .vn{font-size:13.5px;font-weight:600;min-width:0}
+.vrow .vn small{display:block;font-size:11.5px;color:var(--muted);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vrow .vp{font-size:14px;font-weight:800;color:#7ee8ad;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vrow.hot{border-color:#b8953f;background:linear-gradient(160deg,#2e2817,#211d12)}
+.vrow.hot .vp{color:#ffe7a3}
+
 @media (prefers-reduced-motion:reduce){
   .vcard,.vcard.tilting,.cover,.overlay,.drawer,.recent img{transition:none}
   .vcard .holo,.vcard .glare{display:none}
@@ -427,6 +466,7 @@ body.cover .scrub{opacity:.55}
       <button data-filter="missing" aria-pressed="false">Missing</button>
       <button data-filter="owned" aria-pressed="false">Owned</button>
     </div>
+    <button class="btn valuepill" id="valuePill" hidden aria-haspopup="dialog" aria-controls="statsOv" title="Estimated binder value (TCGplayer market prices). Open stats"></button>
     <button class="btn" id="statsBtn" aria-haspopup="dialog" aria-controls="statsOv">📊 Stats</button>
   </div>
 </header>
@@ -446,6 +486,7 @@ body.cover .scrub{opacity:.55}
         <span class="ctitle">Carns Card Collection</span>
         <span class="csub">National Pokédex Binder</span>
         <span class="cstats" id="coverStats">Loading…</span>
+        <span class="cvalue" id="coverValue" hidden></span>
         <span class="copen">Open Binder</span>
         <span class="chint">Tap the cover or press Enter</span>
       </span>
@@ -472,6 +513,7 @@ body.cover .scrub{opacity:.55}
         <h2 id="vName"></h2>
         <span class="vbadge" id="vBadge"></span>
         <dl class="vmeta" id="vMeta"></dl>
+        <div class="vprice" id="vPrice" hidden></div>
         <div class="vnote" id="vNote" hidden></div>
         <div class="vactions"><button class="btn" id="vShow">Show in binder</button></div>
       </div>
@@ -1122,12 +1164,35 @@ function fillViewer(n) {
     meta += row('Card', 'Placeholder — still needed');
   }
   $('vMeta').innerHTML = meta;
+  fillViewerPrice(m, tcg);
   const note = m.pnote || '';
   $('vNote').hidden = !note;
   $('vNote').textContent = note;
   $('vPrev').disabled = n <= 1;
   $('vNext').disabled = n >= TOTAL;
   resetTilt();
+}
+const money = (x) => '$' + Number(x).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const pricingOf = () => (DATA && DATA.pricing) ? DATA.pricing : null;
+function fillViewerPrice(m, tcg) {
+  const box = $('vPrice');
+  const P = pricingOf();
+  box.className = 'vprice';
+  if (!tcg || !P) { box.hidden = true; box.innerHTML = ''; return; }
+  box.hidden = false;
+  if (typeof m.price !== 'number') {
+    box.classList.add('unpriced');
+    box.textContent = 'TCGplayer price not available yet';
+    return;
+  }
+  const thr = typeof P.threshold === 'number' ? P.threshold : 20;
+  const v = m.priceVar && m.priceVar !== 'Normal' ? ' <span class="vp-var">(' + esc(m.priceVar) + ')</span>' : '';
+  let h = '<div class="vp-main">TCGplayer Market: <b>' + money(m.price) + '</b>' + v + '</div>';
+  if (m.tcgUrl && /^https:\/\/www\.tcgplayer\.com\//.test(m.tcgUrl)) {
+    h += '<a class="vp-link" href="' + esc(m.tcgUrl) + '" target="_blank" rel="noopener noreferrer">View on TCGplayer ↗</a>';
+  }
+  if (m.price >= thr) h += '<div><span class="vp-trade">★ Trade-in target ≥ ' + money(thr).replace(/\.00$/, '') + '</span></div>';
+  box.innerHTML = h;
 }
 function openViewer(n, fromList) {
   if (!DATA || n < 1 || n > TOTAL) return;
@@ -1239,6 +1304,7 @@ function buildStats() {
     '<div class="tile"><div class="v">' + exact + '</div><div class="l">Exact TCG cards logged</div></div>' +
     '<div class="tile half"><div class="v">' + half.length + '</div><div class="l">Upgrade / halfway slot' + (half.length === 1 ? ' (' + half.map(m => '#' + m.n).join(', ') + ')' : '') + '</div></div>' +
     '</div>';
+  h += valueSectionHTML();
   h += '<h3>Completion by Region</h3>';
   h += regionsOf().map((r, i) => {
     const p = r.owned / r.total * 100;
@@ -1273,6 +1339,41 @@ function buildStats() {
   }
   $('statsBody').innerHTML = h;
 }
+function valueRow(t, i, thr, rank) {
+  const m = MON[t.dex - 1] || {};
+  const hot = t.market_usd >= thr;
+  const set = [t.set_name, t.card_code].filter(Boolean).join(' · ');
+  return '<button type="button" class="vrow' + (hot ? ' hot' : '') + '" data-view="' + t.dex + '" aria-label="View #' + t.dex + ' ' + esc(t.name) + ', ' + money(t.market_usd) + '">' +
+    '<span class="vr">' + (rank ? i + 1 : '★') + '</span>' +
+    '<img src="' + esc(m.card || ('art/' + t.dex + '.webp')) + '" alt="" loading="lazy">' +
+    '<span class="vn">#' + t.dex + ' ' + esc(t.name) + '<small>' + esc(set) + (t.variant && t.variant !== 'Normal' ? ' · ' + esc(t.variant) : '') + '</small></span>' +
+    '<span class="vp">' + money(t.market_usd) + '</span></button>';
+}
+function valueSectionHTML() {
+  const P = pricingOf();
+  if (!P) return '';
+  const thr = typeof P.threshold === 'number' ? P.threshold : 20;
+  const packs = P.packsForTrade || 2;
+  let h = '<h3 style="margin-top:18px">Binder Value (TCGplayer)</h3>';
+  h += '<div class="tiles vtiles">' +
+    '<div class="tile money"><div class="v">' + money(P.total) + '</div><div class="l">Total estimated value</div></div>' +
+    '<div class="tile"><div class="v">' + P.priced + ' <small>/ ' + P.logged + '</small></div><div class="l">Exact cards priced' + (P.updatedLabel ? ' · updated ' + esc(P.updatedLabel) : '') + '</div></div>' +
+    '</div>';
+  h += '<p class="vnote2">TCGplayer market prices for the exact cards logged so far. Owned slots without a logged exact card aren’t priced yet, so the full binder is worth at least this much.</p>';
+  const above = P.aboveThreshold || [];
+  h += '<div class="tradebox"><div class="tt">Trade-in threshold: ' + money(thr) + ' · ' + packs + ' packs avg</div>';
+  if (above.length) {
+    h += '<div class="vlist">' + above.map((t, i) => valueRow(t, i, thr, false)).join('') + '</div>';
+  } else {
+    h += '<div class="none">No cards at or above ' + money(thr) + ' right now.</div>';
+  }
+  h += '</div>';
+  const top = P.topCards || [];
+  if (top.length) {
+    h += '<h3>Most Valuable Cards</h3><div class="vlist">' + top.map((t, i) => valueRow(t, i, thr, true)).join('') + '</div>';
+  }
+  return h;
+}
 function openStats() {
   if (!DATA) return;
   lastFocus = document.activeElement;
@@ -1289,6 +1390,7 @@ function closeStats() {
   o.hidden = true;
 }
 $('statsBtn').addEventListener('click', openStats);
+$('valuePill').addEventListener('click', openStats);
 $('statsClose').addEventListener('click', closeStats);
 $('statsOv').addEventListener('click', (e) => { if (e.target === $('statsOv')) closeStats(); });
 $('statsBody').addEventListener('click', (e) => {
@@ -1355,6 +1457,15 @@ fetch('data.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error('
   updateScrubber();
   const pctC = d.owned / TOTAL * 100;
   $('coverStats').innerHTML = '<b>' + fmt(d.owned) + ' / ' + fmt(TOTAL) + '</b> · ' + pctC.toFixed(1) + '%';
+  if (d.pricing && typeof d.pricing.total === 'number') {
+    const cv = $('coverValue');
+    cv.innerHTML = 'Est. Value: <b>' + money(d.pricing.total) + '</b> · ' + d.pricing.priced + ' priced';
+    cv.hidden = false;
+    const vp = $('valuePill');
+    vp.textContent = money(d.pricing.total);
+    vp.setAttribute('aria-label', 'Estimated binder value ' + money(d.pricing.total) + ' (TCGplayer). Open stats');
+    vp.hidden = false;
+  }
   if (hashTarget()) applyHash(); else showCover();
 }).catch(err => { $('progText').textContent = 'Could not load binder data.'; console.error(err); });
 })();

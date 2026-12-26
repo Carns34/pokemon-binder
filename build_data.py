@@ -4,7 +4,8 @@
 Usage:  python3 build_data.py
 Reads:  ../collection.csv (dex,name,status,source), ../binder/display_names.json,
         ../cards.json + ../cards/<dex>.webp (exact TCG card scans, optional),
-        ../pack_analysis.json (best packs to buy, optional)
+        ../pack_analysis.json (best packs to buy, optional),
+        ../prices.json (TCGplayer market prices from ../update_prices.py, optional)
 Writes: data.json next to this script (only owned/missing status + display names; read-only site data).
 """
 import csv, json, os, sys, time
@@ -25,6 +26,8 @@ REGIONS = [("Kanto", 1, 151), ("Johto", 152, 251), ("Hoenn", 252, 386), ("Sinnoh
            ("Unova", 494, 649), ("Kalos", 650, 721), ("Alola", 722, 809), ("Galar", 810, 905),
            ("Paldea", 906, 1025)]
 TOP_PACKS = 8
+PRICES_JSON = os.path.join(HERE, "..", "prices.json")
+TOP_VALUE = 10
 
 def main():
     t0 = time.time()
@@ -54,6 +57,11 @@ def main():
                 if v.get("card_id") and os.path.exists(os.path.join(SITE_CARDS, f"{d}.webp")):
                     cards[d] = v
                     card_order.append(d)
+    prices, pmeta = {}, {}
+    if os.path.exists(PRICES_JSON):
+        with open(PRICES_JSON, encoding="utf-8") as f:
+            pmeta = json.load(f)
+        prices = pmeta.get("cards") or {}
     entries = []
     for d in range(1, TOTAL + 1):
         e = {"n": d, "name": names.get(d) or f"#{d}", "owned": by_dex[d] == "owned"}
@@ -67,6 +75,15 @@ def main():
                 e["set"] = c["set_name"]
         if d in PERSONAL_NOTES:
             e["pnote"] = PERSONAL_NOTES[d]
+        pr = prices.get(str(d))
+        if pr and "card" in e and pr.get("market_usd") is not None:
+            e["price"] = round(float(pr["market_usd"]), 2)
+            if c.get("card_name"):
+                e["cardName"] = c["card_name"]
+            if pr.get("variant"):
+                e["priceVar"] = pr["variant"]
+            if pr.get("url"):
+                e["tcgUrl"] = pr["url"]
         entries.append(e)
     owned = sum(e["owned"] for e in entries)
     data = {"title": "Pokémon National Pokédex Binder", "total": TOTAL, "owned": owned,
@@ -95,12 +112,39 @@ def main():
         gap = max(regions, key=lambda r: r["missing"])
         data["packs"] = {"top": packs, "ranking": "modern sets by chance of at least one missing Pokémon",
                          "gap": {"name": gap["name"], "missing": gap["missing"]}}
+    # TCGplayer pricing summary
+    if pmeta:
+        priced = [e for e in entries if e.get("price") is not None]
+        logged_exact = [e for e in entries if "card" in e]
+        threshold = float(pmeta.get("threshold_usd", 20.0))
+
+        def brief(e):
+            b = {"dex": e["n"], "name": e.get("cardName") or e["name"], "set_name": e.get("set"), "card_code": e.get("code"),
+                 "market_usd": e["price"], "variant": e.get("priceVar")}
+            if e.get("tcgUrl"):
+                b["url"] = e["tcgUrl"]
+            return b
+        by_value = sorted(priced, key=lambda e: (-e["price"], e["n"]))
+        data["pricing"] = {
+            "source": pmeta.get("source", "TCGplayer"),
+            "total": round(sum(e["price"] for e in priced), 2),
+            "priced": len(priced),
+            "logged": len(logged_exact),
+            "updatedAt": pmeta.get("updated_at"),
+            "updatedLabel": pmeta.get("updated_label"),
+            "threshold": threshold,
+            "packsForTrade": pmeta.get("packs_for_trade", 2),
+            "topCards": [brief(e) for e in by_value[:TOP_VALUE]],
+            "aboveThreshold": [brief(e) for e in by_value if e["price"] >= threshold],
+        }
     tmp = OUT + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     os.replace(tmp, OUT)
     print(f"data.json: {TOTAL} entries, {owned} owned, {TOTAL - owned} missing, {sum(1 for e in entries if 'card' in e)} with TCG card images, "
-          f"{len(data.get('packs', {}).get('top', []))} pack rankings, {len(logged)} logged cards ({time.time() - t0:.3f}s)")
+          f"{len(data.get('packs', {}).get('top', []))} pack rankings, {len(logged)} logged cards"
+          + (f", {data['pricing']['priced']}/{data['pricing']['logged']} priced, binder value ${data['pricing']['total']:.2f}" if "pricing" in data else "")
+          + f" ({time.time() - t0:.3f}s)")
 
 if __name__ == "__main__":
     main()
