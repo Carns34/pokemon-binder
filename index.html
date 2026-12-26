@@ -546,6 +546,19 @@ details.setsec.unlogged .sortgrid{margin-top:8px}
 .packcard .misslab{margin:12px 0 6px;font-size:12.5px;color:#cfcfd6}
 .missnums{display:flex;flex-wrap:wrap;gap:6px}
 .missnums span{background:#101014;border:1px solid #33333c;border-radius:999px;padding:2px 8px;font-size:12px;color:#e6e6ec;font-variant-numeric:tabular-nums}
+.missnums .missnum,.missnums .missmore{font:inherit;font-size:12px;font-variant-numeric:tabular-nums;border-radius:999px;padding:2px 8px;cursor:pointer;line-height:1.4}
+.missnums .missnum{background:#101014;border:1px solid #33333c;color:#e6e6ec}
+.missnums .missnum:hover,.missnums .missnum:focus-visible{border-color:#d4af55;color:#ffe7a3;outline:none}
+.missnums .missmore{background:#2a2416;border:1px solid #b8953f;color:#ffe7a3;font-weight:700}
+.missnums .missmore:hover,.missnums .missmore:focus-visible{background:#3a311c;outline:none}
+.packcard .misslab small{color:var(--muted);font-weight:400}
+.packcard .allowned{display:inline-block;margin:12px 0 0;padding:5px 12px;border-radius:999px;border:1px solid #3f8f63;background:#12241a;color:#8ff0b8;font-size:12.5px;font-weight:700}
+.packcard.logged{border-style:solid;border-color:#3a3426;margin:0 0 10px;max-width:none}
+.packcard.logged .pctag{border-style:solid;border-color:#6b5a2e}
+.setsec.stacked .packcard.logged{padding:10px 12px}
+.setsec.stacked .packcard.logged .pcgrid div{padding:6px 8px}
+.setsec.stacked .packcard.logged .pcgrid b{font-size:14px}
+.setsec .packcard.logged + .sortgrid{margin-top:2px}
 @media (max-width:700px){.pcgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .sortnote{max-width:1240px;margin:0 auto 10px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid #33333c;color:var(--muted);font-size:13px}
 
@@ -1617,24 +1630,36 @@ function pathStepText(p) {
   if (!p || p.pathStep == null) return '';
   return 'Path Step #' + p.pathStep + (p.marginalNew != null ? ' · +' + p.marginalNew + ' new' : '');
 }
-function possiblePackHTML(p) {
+const missExpanded = new Set();
+const MISS_PREVIEW = 24;
+function missPillsHTML(p) {
+  const list = p.missingList || [];
+  if (!p.missing || !list.length) return '<p class="allowned">✓ All Pokédex species in this set owned!</p>';
+  const open = missExpanded.has(p.name);
+  const nums = open ? list : list.slice(0, MISS_PREVIEW);
+  const more = list.length - MISS_PREVIEW;
+  return '<p class="misslab">Missing Pokédex numbers you could pull <small>· tap a number to find its slot</small></p><div class="missnums">' +
+    nums.map(n => '<button type="button" class="missnum" data-dex="' + n + '" title="Go to #' + n + ' in the binder">#' + String(n).padStart(3, '0') + '</button>').join('') +
+    (more > 0 ? '<button type="button" class="missmore" data-more="' + esc(p.name) + '" aria-expanded="' + open + '">' + (open ? 'Show fewer' : '+' + more + ' more') + '</button>' : '') +
+    '</div>';
+}
+function packTrackerHTML(p, loggedCount) {
   if (!p) return '';
-  const nums = (p.missingList || []).slice(0, 24);
-  const more = (p.missingList || []).length - nums.length;
+  const possible = !loggedCount;
   const step = pathStepText(p);
-  return '<section class="packcard"><div class="pctag">Possible Pack · 0 logged</div><h3>' + esc(p.name) + '</h3>' +
+  return '<section class="packcard' + (possible ? '' : ' logged') + '">' +
+    '<div class="pctag">' + (possible ? 'Possible Pack · 0 logged' : 'Pack tracker · ' + loggedCount + ' logged card' + (loggedCount === 1 ? '' : 's')) + '</div>' +
+    (possible ? '<h3>' + esc(p.name) + '</h3>' : '') +
     (step ? '<div class="pcstep">' + esc(step) + '<small>Cheapest path to every missing Pokémon</small></div>' : '') +
     '<div class="pcgrid">' +
     '<div><b>' + money(p.price) + '</b><span>TCGplayer market price per pack</span></div>' +
     '<div><b>' + p.missing + '</b><span>Missing Pokédex species in this set</span></div>' +
     '<div><b>' + (p.p * 100).toFixed(1) + '%</b><span>Chance of a new Pokémon per pack</span></div>' +
     '<div><b>' + Number(p.avg).toFixed(2) + '</b><span>Avg new missing Pokémon per pack</span></div>' +
-    '</div>' +
-    (nums.length ? '<p class="misslab">Some missing Pokédex numbers you could pull</p><div class="missnums">' +
-      nums.map(n => '<span>#' + String(n).padStart(3, '0') + '</span>').join('') +
-      (more > 0 ? '<span>+' + more + ' more</span>' : '') + '</div>' : '<p class="misslab">No missing Pokédex species left in this set.</p>') +
+    '</div>' + missPillsHTML(p) +
     '</section>';
 }
+function possiblePackHTML(p) { return packTrackerHTML(p, 0); }
 function renderSorted() {
   if (!DATA) return;
   const body = $('sortBody'), chips = $('setChips'), bar = $('sortBar');
@@ -1699,9 +1724,9 @@ function renderSorted() {
         '<button type="button" class="btn backbtn" data-back>↩ Back to Binder</button>';
       html = shown.map(g => {
         if (g.possible) return possiblePackHTML(g.pack);
-        const meta = g.pack ? '<span class="packmeta">~' + money(g.pack.price) + '/pack · ' + g.pack.missing + ' missing Pokémon · ' + (g.pack.p * 100).toFixed(1) + '% new/pack · avg ' + Number(g.pack.avg).toFixed(2) + ' new/pack' + (g.pack.pathStep != null ? ' · ' + esc(pathStepText(g.pack)) : '') + '</span>' : '';
-        return '<section class="setsec"><div class="sethead"><span class="sn">' + esc(g.name) + '</span>' +
-          '<span class="sm">' + g.arr.length + ' card' + (g.arr.length === 1 ? '' : 's') + ' · <b>' + money(g.value) + '</b></span>' + meta + '</div>' + sortGrid(g.arr) + '</section>';
+        return '<section class="setsec' + (setChip ? '' : ' stacked') + '"><div class="sethead"><span class="sn">' + esc(g.name) + '</span>' +
+          '<span class="sm">' + g.arr.length + ' card' + (g.arr.length === 1 ? '' : 's') + ' · <b>' + money(g.value) + '</b></span></div>' +
+          (g.pack ? packTrackerHTML(g.pack, g.arr.length) : '') + sortGrid(g.arr) + '</section>';
       }).join('');
       if (showUnlogged) {
         html += '<details class="setsec unlogged" id="unloggedSec"' + (unloggedOpen ? ' open' : '') + '><summary><span class="sn">Set not logged yet</span>' +
@@ -1784,6 +1809,19 @@ $('setChips').addEventListener('wheel', (e) => {
 }, {passive: false});
 window.addEventListener('resize', updateChipNav);
 $('sortBody').addEventListener('click', (e) => {
+  const more = e.target.closest('[data-more]');
+  if (more) {
+    const name = more.dataset.more;
+    if (missExpanded.has(name)) missExpanded.delete(name); else missExpanded.add(name);
+    const y = $('sortwrap').scrollTop;
+    renderSorted();
+    $('sortwrap').scrollTop = y;
+    const again = [...document.querySelectorAll('#sortBody [data-more]')].find(b => b.dataset.more === name);
+    if (again) again.focus({preventScroll: true});
+    return;
+  }
+  const pill = e.target.closest('.missnum[data-dex]');
+  if (pill) { jumpTo(+pill.dataset.dex); return; }
   const s = e.target.closest('[data-jump]');
   if (s) { openViewer(+s.dataset.jump, true); return; }
 });
