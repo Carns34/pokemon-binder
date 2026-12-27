@@ -19,9 +19,9 @@ CARDS_JSON = os.path.join(HERE, "..", "cards.json")
 CARDS_DIR = os.path.join(HERE, "..", "cards")
 SITE_CARDS = os.path.join(HERE, "cards")
 PACKS_JSON = os.path.join(HERE, "..", "pack_analysis.json")
-SPECIAL = {611: {"style": "halfway", "note": "Korean card — wants English copy"}, 760: {"style": "halfway", "note": "Korean card — wants English copy"}, 1005: {"replace": True, "note": "McDonald's promo — to be replaced"}}
+SPECIAL = {611: {"style": "halfway", "note": "Korean card — wants English copy"}, 760: {"style": "halfway", "note": "Korean card — wants English copy"}, 359: {"replace": True, "note": "McDonald's promo — to be replaced"}, 448: {"replace": True, "note": "McDonald's promo — to be replaced"}, 571: {"replace": True, "note": "McDonald's promo — to be replaced"}, 1005: {"replace": True, "note": "McDonald's promo — to be replaced"}}
 # personal notes shown in the card viewer / stats drawer
-PERSONAL_NOTES = {25: "Found by Bella", 611: "Korean card — looking for English copy", 760: "Korean card — looking for English copy", 1005: "McDonald's promo — to be replaced"}
+PERSONAL_NOTES = {25: "Found by Bella", 611: "Korean card — looking for English copy", 760: "Korean card — looking for English copy", 359: "McDonald's promo — to be replaced", 448: "McDonald's promo — to be replaced", 571: "McDonald's promo — to be replaced", 1005: "McDonald's promo — to be replaced"}
 REGIONS = [("Kanto", 1, 151), ("Johto", 152, 251), ("Hoenn", 252, 386), ("Sinnoh", 387, 493),
            ("Unova", 494, 649), ("Kalos", 650, 721), ("Alola", 722, 809), ("Galar", 810, 905),
            ("Paldea", 906, 1025)]
