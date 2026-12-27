@@ -802,6 +802,13 @@ body.single .licktrack{height:32px}
 @media (prefers-reduced-motion: reduce){
   .licktongue,.lickcurl,.lickcurlart{transition:none}
 }
+/* to-be-replaced badge (keeps the exact card image + price visible) */
+.card .rbadge{position:absolute;left:4%;right:4%;top:3.5%;z-index:6;pointer-events:none;text-align:center;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:800;font-size:calc(8.2 * var(--cu));line-height:1.2;
+  padding:calc(2.2 * var(--cu)) 0;border-radius:999px;color:#2a1700;
+  background:linear-gradient(90deg,#ffd27a,#f0a431);border:1px solid rgba(255,240,200,.8);
+  box-shadow:0 2px 6px rgba(0,0,0,.55)}
+.card.tcg{position:relative}
 </style>
 </head>
 <body>
@@ -1002,9 +1009,11 @@ function slotHTML(n, eager) {
             '<div class="num">' + n + '/' + TOTAL + '</div>';
   }
   if (tcg && typeof m.price === 'number') inner += priceTagHTML(m);
+  if (tcg && m.replace) inner += '<span class="rbadge" aria-hidden="true">To be replaced</span>';
   const label = '#' + n + ' ' + m.name + ', ' + (tcg ? 'owned' + (m.code ? ' (card ' + m.code + (m.set ? ', ' + m.set : '') + ')' : '') : half ? 'owned (Korean card, wants English copy)' : m.owned ? 'owned' : 'missing');
   const ptxt = (tcg && typeof m.price === 'number') ? ', TCGplayer market ' + money(m.price) : '';
-  return '<div class="slot ' + cls + '" data-n="' + n + '" role="img" aria-label="' + esc(label + ptxt) + '"><div class="card ' + cls + '">' + inner + '</div></div>';
+  const rtxt = (tcg && m.replace) ? ', to be replaced' : '';
+  return '<div class="slot ' + cls + '" data-n="' + n + '" role="img" aria-label="' + esc(label + ptxt + rtxt) + '"><div class="card ' + cls + '">' + inner + '</div></div>';
 }
 function priceTagHTML(m) {
   const P = pricingOf();
@@ -1672,6 +1681,7 @@ function fillViewer(n) {
   const b = $('vBadge');
   b.className = 'vbadge ' + st;
   b.textContent = st === 'halfway' ? 'Halfway — Korean' : st === 'owned' ? 'Owned ✓' : 'Missing';
+  if (tcg && m.replace) { b.className = 'vbadge halfway'; b.textContent = 'To be replaced'; }
   let meta = '';
   const row = (k, v) => '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>';
   meta += row('Binder page', String(pageOf(n)));
