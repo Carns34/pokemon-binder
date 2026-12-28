@@ -267,7 +267,7 @@ body.single .scrublabel{min-width:0;font-size:11.5px}
 body.cover .scrub{opacity:.55}
 
 /* clickable pockets */
-#binder .slot[data-n],.listgrid .slot[data-n]{cursor:zoom-in}
+#binder .slot[data-n],#binder .slot[data-bset],.listgrid .slot[data-n]{cursor:zoom-in}
 
 /* closed binder cover */
 .coverwrap{position:absolute;inset:0;z-index:17;display:flex;align-items:center;justify-content:center;padding:14px;
@@ -850,6 +850,35 @@ body.single .boosterbar .bblabel{display:none}
 .card.missing .bdex{text-align:center;font-weight:800;font-size:calc(8.4 * var(--cu));color:#333;line-height:1.05;padding-bottom:2%}
 .card.missing .num.bcode{font-size:calc(8.6 * var(--cu));padding-bottom:3%;white-space:nowrap}
 .bother{position:absolute;left:6%;right:6%;top:4%;z-index:3;pointer-events:none;text-align:center;font-size:calc(7.2 * var(--cu));font-weight:800;letter-spacing:.1px;color:#3d3418;background:rgba(255,244,210,.95);border:1px solid rgba(184,149,63,.75);border-radius:999px;padding:1.6% 2%;line-height:1.15}
+
+
+/* Booster Packs: missing slot = shaded-out exact TCG card */
+.slot.bshade{padding:2.2%;background:linear-gradient(160deg,#070709,#0d0d10)}
+.slot.bshade .card.bshade{
+  inset:2.2%;background:#0a0a0c;border-radius:4.5% / 3.2%;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08), 0 1px 2px rgba(0,0,0,.7);
+  display:block;
+}
+.slot.bshade .bshadeimg{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;
+  border-radius:inherit;
+  filter:grayscale(62%) brightness(.68) contrast(.98);
+}
+.slot.bshade .bscrim{position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(180deg,rgba(0,0,0,.06),rgba(0,0,0,.22));
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.45)}
+.slot.bshade .bnum{
+  position:absolute;left:50%;bottom:4.5%;transform:translateX(-50%);z-index:3;
+  pointer-events:none;white-space:nowrap;
+  font-weight:800;letter-spacing:.2px;line-height:1.15;
+  font-size:calc(8.2 * var(--cu));
+  color:#f4efe2;background:rgba(8,8,10,.78);
+  border:1px solid rgba(232,201,121,.55);border-radius:999px;
+  padding:1.2% 7%;
+}
+.slot.bshade .bother{top:3.2%;z-index:4;color:#fff8e4;background:rgba(12,12,14,.82);border-color:rgba(232,201,121,.8)}
+.slot.bshade.bfallback{padding:0;background:transparent}
+.slot.bshade.bfallback .card.bshade{inset:3.5%;background:#fbfbfa;color:#0b0b0b;border-radius:3px;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(0,0,0,.6)}
 
 </style>
 </head>
@@ -2337,30 +2366,37 @@ function rebuildBoosterSeq() {
   bSeq = seq;
   return seq;
 }
-function boosterSlotHTML(set, slot, eager) {
+function boosterSlotHTML(set, slot, eager, idx) {
   const n = slot.dex;
-  const m = MON[n - 1] || {n, name: slot.name, owned: false};
+  const m = (n ? MON[n - 1] : null) || {n, name: slot.name, owned: false};
   const ownedMap = set._ownedMap || (set._ownedMap = ownedFromSet(set.name));
-  const hit = ownedMap.get(n + '|' + slot.key);
+  const hit = n ? ownedMap.get(n + '|' + slot.key) : null;
   const name = esc(slot.name || m.name);
+  const battr = ' data-bset="' + esc(set.id) + '" data-bidx="' + idx + '"';
   if (hit) {
     let inner = '<img class="tcgimg" src="' + esc(hit.card) + '" alt="' + name + ' card ' + esc(hit.code || slot.code) + '" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async" draggable="false">';
     if (typeof hit.price === 'number') inner += priceTagHTML(hit);
     if (hit.replace) inner += '<span class="rbadge" aria-hidden="true">To be replaced</span>';
     const label = '#' + n + ' ' + (slot.name || m.name) + ', ' + slot.code + ', owned from ' + set.name;
-    return '<div class="slot owned tcg" data-n="' + n + '" role="img" aria-label="' + esc(label) + '"><div class="card owned tcg">' + inner + '</div></div>';
+    return '<div class="slot owned tcg" data-n="' + n + '"' + battr + ' role="img" aria-label="' + esc(label) + '"><div class="card owned tcg">' + inner + '</div></div>';
   }
   let pill = '';
   if (m.owned) {
     const other = m.card && m.set && m.set !== set.name;
     pill = '<span class="bother">' + (other ? 'Owned (other set)' : 'Owned') + '</span>';
   }
+  const label = '#' + n + ' ' + (slot.name || m.name) + ', ' + slot.code + ', missing from ' + set.name;
+  if (slot.img) {
+    const inner = '<img class="bshadeimg" src="' + esc(slot.img) + '" alt="' + name + ' card ' + esc(slot.code) + '" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async" draggable="false" referrerpolicy="no-referrer">' +
+      '<span class="bscrim" aria-hidden="true"></span>' + pill +
+      '<span class="bnum">' + esc(slot.code) + '</span>';
+    return '<div class="slot missing bshade" data-n="' + n + '"' + battr + ' role="img" aria-label="' + esc(label) + '"><div class="card missing bshade">' + inner + '</div></div>';
+  }
   const inner = pill +
     '<div class="art"><img src="art/' + n + '.webp" alt="' + name + '" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async" draggable="false"></div>' +
     '<div class="nm">' + name + '</div>' +
     '<div class="num bcode">' + esc(slot.code) + ' · #' + String(n).padStart(3, '0') + '</div>';
-  const label = '#' + n + ' ' + (slot.name || m.name) + ', ' + slot.code + ', not owned from ' + set.name;
-  return '<div class="slot missing" data-n="' + n + '" role="img" aria-label="' + esc(label) + '"><div class="card missing">' + inner + '</div></div>';
+  return '<div class="slot missing" data-n="' + n + '"' + battr + ' role="img" aria-label="' + esc(label) + '"><div class="card missing">' + inner + '</div></div>';
 }
 function boosterCoverHTML(set, side) {
   const pct = set.slots ? Math.round(set.owned / set.slots * 1000) / 10 : 0;
@@ -2392,8 +2428,8 @@ function boosterPageHTML(p, side, eager) {
   for (let i = 0; i < PER; i++) {
     const slot = slice[i];
     if (!slot) { slots += '<div class="slot empty" aria-hidden="true"></div>'; continue; }
-    if (ownedMap.get(slot.dex + '|' + slot.key)) filled++;
-    slots += boosterSlotHTML(set, slot, eager);
+    if (slot.dex && ownedMap.get(slot.dex + '|' + slot.key)) filled++;
+    slots += boosterSlotHTML(set, slot, eager, item.start + i);
   }
   const pageNo = Math.floor(item.start / PER) + 1;
   const pages = Math.ceil(set.cards.length / PER);
@@ -2697,6 +2733,102 @@ fetch('data.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error('
   bgReady = true;
   syncBackground();
 }).catch(err => { $('progText').textContent = 'Could not load binder data.'; console.error(err); });
+
+let boosterView = null;
+function boosterFallback(img) {
+  const slotEl = img.closest('.slot.bshade');
+  if (!slotEl || slotEl.classList.contains('bfallback')) return;
+  const set = boosterSets().find(x => x.id === slotEl.dataset.bset);
+  const slot = set && set.cards[+slotEl.dataset.bidx];
+  if (!set || !slot) return;
+  const n = slot.dex;
+  const m = (n ? MON[n - 1] : null) || {n, name: slot.name, owned: false};
+  const name = esc(slot.name || m.name);
+  let pill = '';
+  if (n && m.owned) {
+    const other = m.card && m.set && m.set !== set.name;
+    pill = '<span class="bother">' + (other ? 'Owned (other set)' : 'Owned') + '</span>';
+  }
+  slotEl.classList.add('bfallback');
+  slotEl.querySelector('.card').className = 'card missing';
+  slotEl.querySelector('.card').innerHTML = pill +
+    (n ? '<div class="art"><img src="art/' + n + '.webp" alt="' + name + '" decoding="async" draggable="false"></div>' : '') +
+    '<div class="nm">' + name + '</div>' +
+    '<div class="num bcode">' + esc(slot.code) + (n ? ' · #' + String(n).padStart(3, '0') : '') + '</div>';
+}
+document.addEventListener('error', (e) => {
+  const img = e.target;
+  if (img && img.classList && img.classList.contains('bshadeimg')) boosterFallback(img);
+}, true);
+
+function fillBoosterViewer(set, slot, ownedHit) {
+  const n = slot.dex;
+  const m = (n ? MON[n - 1] : null) || {n, name: slot.name, owned: false};
+  viewN = n || null;
+  boosterView = {set, slot, owned: !!ownedHit};
+  const img = $('vImg');
+  const src = ownedHit ? ownedHit.card : (slot.img || (n ? 'art/' + n + '.webp' : ''));
+  img.src = src;
+  img.alt = (slot.name || m.name) + ' card ' + slot.code;
+  $('vCard').classList.toggle('placeholder', !ownedHit && !slot.img);
+  $('vNum').textContent = set.name + ' · ' + slot.code;
+  $('vName').textContent = slot.name || m.name;
+  const b = $('vBadge');
+  if (ownedHit) {
+    b.className = 'vbadge owned';
+    b.textContent = 'Owned ✓';
+  } else {
+    b.className = 'vbadge missing';
+    b.textContent = 'Missing from this set';
+  }
+  const row = (k, v) => '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>';
+  let meta = row('Set', set.name) + row('Card number', slot.code);
+  if (slot.cat) meta += row('Type', slot.cat);
+  if (n) meta += row('Pokédex', '#' + String(n).padStart(4, '0'));
+  if (n && !ownedHit && m.owned && m.set && m.set !== set.name) meta += row('Also owned from', m.set + (m.code ? ' ' + m.code : ''));
+  $('vMeta').innerHTML = meta;
+  const box = $('vPrice');
+  box.className = 'vprice';
+  if (ownedHit) {
+    fillViewerPrice(ownedHit, true);
+  } else {
+    box.hidden = false;
+    const q = encodeURIComponent((slot.name || m.name) + ' ' + set.name);
+    box.innerHTML = '<a class="vp-link" href="https://www.tcgplayer.com/search/pokemon/product?q=' + q + '" target="_blank" rel="noopener noreferrer">Search on TCGplayer ↗</a>';
+  }
+  $('vNote').hidden = true;
+  $('vNote').textContent = '';
+  $('vShow').hidden = true;
+  $('vPrev').disabled = true;
+  $('vNext').disabled = true;
+  resetTilt();
+}
+binder.addEventListener('click', (e) => {
+  if (!boosterMode) return;
+  const s = e.target.closest('.slot[data-bset]');
+  if (!s || animating) return;
+  if (suppressClick) { suppressClick = false; return; }
+  e.stopImmediatePropagation();
+  const set = boosterSets().find(x => x.id === s.dataset.bset);
+  const slot = set && set.cards[+s.dataset.bidx];
+  if (!set || !slot) return;
+  const ownedMap = set._ownedMap || (set._ownedMap = ownedFromSet(set.name));
+  const hit = slot.dex ? ownedMap.get(slot.dex + '|' + slot.key) : null;
+  lastFocus = document.activeElement;
+  fillBoosterViewer(set, slot, hit || null);
+  $('viewer').dataset.fromList = '';
+  const v = $('viewer');
+  v.hidden = false;
+  requestAnimationFrame(() => v.classList.add('open'));
+  sizeViewerCard();
+  $('vClose').focus({preventScroll: true});
+}, true);
+const _fillViewerBoost = fillViewer;
+fillViewer = function (n) {
+  boosterView = null;
+  _fillViewerBoost(n);
+};
+
 })();
 </script>
 </body>

@@ -59,6 +59,19 @@ def _norm_code(code):
         return str(int(left))
     return left
 
+BOOSTER_IMG_MAP = os.path.join(HERE, "booster_card_images.json")
+_BOOSTER_IMGS = None
+
+def _booster_img(sid, key):
+    global _BOOSTER_IMGS
+    if _BOOSTER_IMGS is None:
+        if os.path.exists(BOOSTER_IMG_MAP):
+            with open(BOOSTER_IMG_MAP, encoding="utf-8") as f:
+                _BOOSTER_IMGS = json.load(f)
+        else:
+            _BOOSTER_IMGS = {}
+    return (_BOOSTER_IMGS.get(sid) or {}).get(key)
+
 def build_booster_binders(entries, cards):
     if not os.path.exists(BOOSTER_DB):
         return []
@@ -94,29 +107,33 @@ def build_booster_binders(entries, cards):
             official = int(dens[0]) if dens and str(dens[0]).isdigit() else None
         denom = f"{int(official):03d}" if official else ""
         slots = []
-        main = [c for c in db[sid]["cards"] if c.get("category") == "Pokemon"]
+        main = list(db[sid]["cards"])
         for c in sorted(main, key=lambda c: _num_key(c.get("localId"))):
             lid = str(c.get("localId"))
             dex_ids = [int(x) for x in (c.get("dexId") or []) if 1 <= int(x) <= TOTAL]
-            if not dex_ids:
-                continue
-            dex = dex_ids[0]
+            dex = dex_ids[0] if dex_ids else None
             shown = lid.zfill(3) if lid.isdigit() else lid
             code = f"{shown}/{denom}" if denom and lid.isdigit() else shown
-            slots.append({"code": code, "key": _norm_code(lid), "dex": dex, "name": names.get(dex) or c.get("name") or f"#{dex}"})
+            slot = {"code": code, "key": _norm_code(lid), "dex": dex, "name": (names.get(dex) if dex else None) or c.get("name") or (f"#{dex}" if dex else lid), "cat": c.get("category") or ""}
+            img = _booster_img(sid, slot["key"])
+            if img:
+                slot["img"] = img
+            slots.append(slot)
         for sub_id, prefix in BOOSTER_SUBSETS.get(sid, []):
             sub_cards = db.get(sub_id, {}).get("cards", [])
-            sub = [c for c in sub_cards if c.get("category") == "Pokemon"]
+            sub = list(sub_cards)
             sub_den = f"{len(sub_cards):03d}"
             for c in sorted(sub, key=lambda c: _num_key(c.get("localId"))):
                 lid = str(c.get("localId"))
                 dex_ids = [int(x) for x in (c.get("dexId") or []) if 1 <= int(x) <= TOTAL]
-                if not dex_ids:
-                    continue
-                dex = dex_ids[0]
+                dex = dex_ids[0] if dex_ids else None
                 label = (prefix + lid) if prefix else lid
                 code = f"{label}/{sub_den}" if prefix else label
-                slots.append({"code": code, "key": _norm_code(label), "dex": dex, "name": c.get("name") or names.get(dex) or f"#{dex}", "sub": True})
+                slot = {"code": code, "key": _norm_code(label), "dex": dex, "name": c.get("name") or (names.get(dex) if dex else None) or label, "sub": True, "cat": c.get("category") or ""}
+                img = _booster_img(sid, slot["key"])
+                if img:
+                    slot["img"] = img
+                slots.append(slot)
         packs = []
         pdir = os.path.join(PACK_ART_DIR, sid)
         if os.path.isdir(pdir):
