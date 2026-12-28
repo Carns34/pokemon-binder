@@ -29,6 +29,115 @@ TOP_PACKS = 8
 PRICES_JSON = os.path.join(HERE, "..", "prices.json")
 TOP_VALUE = 10
 
+BOOSTER_DB = os.path.join(HERE, "..", "pack_data", "cards_db.json")
+BOOSTER_META = os.path.join(HERE, "..", "pack_analysis.json")
+PACK_ART_DIR = os.path.join(HERE, "packs")
+NON_BOOSTER_SETS = {"mep", "svp", "m26", "2024sv"}
+BOOSTER_SUBSETS = {
+    "swsh9": [("swsh9tg", "")],
+    "swsh10": [("swsh10tg", "")],
+    "swsh11": [("swsh11tg", "")],
+    "swsh12": [("swsh12tg", "")],
+    "swsh4.5": [("swsh4.5sv", "")],
+    "swsh12.5": [("swsh12.5gg", "")],
+    "30th": [("30th-c", "CC")],
+}
+# Sets whose cover shows one TCGplayer product photo that already pictures every pack art.
+PACK_COMPILATION = {"sv06", "sv03", "sv02", "swsh9", "swsh5", "swsh4.5", "swsh10"}
+
+def _num_key(local_id):
+    s = str(local_id)
+    digits = "".join(ch for ch in s if ch.isdigit())
+    prefix = "".join(ch for ch in s if not ch.isdigit())
+    if digits:
+        return (0 if not prefix else 1, prefix, int(digits), s)
+    return (2, s, 0, s)
+
+def _norm_code(code):
+    left = str(code or "").split("/")[0].strip().upper()
+    if left.isdigit():
+        return str(int(left))
+    return left
+
+def build_booster_binders(entries, cards):
+    if not os.path.exists(BOOSTER_DB):
+        return []
+    with open(BOOSTER_DB, encoding="utf-8") as f:
+        db = json.load(f)
+    meta = {}
+    if os.path.exists(BOOSTER_META):
+        with open(BOOSTER_META, encoding="utf-8") as f:
+            meta = json.load(f).get("sets", {})
+    names = {e["n"]: e["name"] for e in entries}
+    owned_by_set = {}
+    for d, c in cards.items():
+        sid = c.get("set_id")
+        if not sid or sid in NON_BOOSTER_SETS or sid not in db:
+            continue
+        if not entries[d - 1].get("owned"):
+            continue
+        owned_by_set.setdefault(sid, []).append(d)
+    out = []
+    for sid, owned_dex in owned_by_set.items():
+        info = meta.get(sid, {})
+        set_name = info.get("set_name") or next((cards[d].get("set_name") for d in owned_dex), sid)
+        official = None
+        cache = os.path.join(HERE, "..", "set_cache", f"{sid}.json")
+        if os.path.exists(cache):
+            try:
+                with open(cache, encoding="utf-8") as f:
+                    official = json.load(f).get("cardCount", {}).get("official")
+            except Exception:
+                official = None
+        if not official:
+            dens = [str(cards[d].get("code", "")).split("/")[1] for d in owned_dex if "/" in str(cards[d].get("code", ""))]
+            official = int(dens[0]) if dens and str(dens[0]).isdigit() else None
+        denom = f"{int(official):03d}" if official else ""
+        slots = []
+        main = [c for c in db[sid]["cards"] if c.get("category") == "Pokemon"]
+        for c in sorted(main, key=lambda c: _num_key(c.get("localId"))):
+            lid = str(c.get("localId"))
+            dex_ids = [int(x) for x in (c.get("dexId") or []) if 1 <= int(x) <= TOTAL]
+            if not dex_ids:
+                continue
+            dex = dex_ids[0]
+            shown = lid.zfill(3) if lid.isdigit() else lid
+            code = f"{shown}/{denom}" if denom and lid.isdigit() else shown
+            slots.append({"code": code, "key": _norm_code(lid), "dex": dex, "name": names.get(dex) or c.get("name") or f"#{dex}"})
+        for sub_id, prefix in BOOSTER_SUBSETS.get(sid, []):
+            sub_cards = db.get(sub_id, {}).get("cards", [])
+            sub = [c for c in sub_cards if c.get("category") == "Pokemon"]
+            sub_den = f"{len(sub_cards):03d}"
+            for c in sorted(sub, key=lambda c: _num_key(c.get("localId"))):
+                lid = str(c.get("localId"))
+                dex_ids = [int(x) for x in (c.get("dexId") or []) if 1 <= int(x) <= TOTAL]
+                if not dex_ids:
+                    continue
+                dex = dex_ids[0]
+                label = (prefix + lid) if prefix else lid
+                code = f"{label}/{sub_den}" if prefix else label
+                slots.append({"code": code, "key": _norm_code(label), "dex": dex, "name": c.get("name") or names.get(dex) or f"#{dex}", "sub": True})
+        packs = []
+        pdir = os.path.join(PACK_ART_DIR, sid)
+        if os.path.isdir(pdir):
+            files = sorted([f for f in os.listdir(pdir) if f.endswith(".webp")], key=lambda f: (len(f), f))
+            for f in files:
+                packs.append({"src": f"packs/{sid}/{f}", "kind": "compilation" if sid in PACK_COMPILATION else "pack"})
+        out.append({
+            "id": sid,
+            "name": set_name,
+            "series": info.get("series") or "",
+            "kind": info.get("kind") or "",
+            "released": info.get("release_date") or "",
+            "owned": len(owned_dex),
+            "slots": len(slots),
+            "packs": packs,
+            "cards": slots,
+        })
+    out.sort(key=lambda s: (-s["owned"], s["released"] or "", s["name"]))
+    return out
+
+
 def main():
     t0 = time.time()
     with open(CSV, newline="", encoding="utf-8") as f:
@@ -199,6 +308,10 @@ def main():
             "pathCostOnePackEach": bs.get("pathCostOnePackEach"),
             "sets": rows,
         }
+    # Booster Packs section: every booster set he owns at least one logged card from.
+    # Each set lists every Pokemon card in official set-number order (trainers/energy skipped),
+    # plus gallery / shiny vault / Classic Collection Pokemon that can come from its packs.
+    data["boosterBinders"] = build_booster_binders(entries, cards)
     tmp = OUT + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))

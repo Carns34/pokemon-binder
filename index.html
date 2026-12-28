@@ -808,6 +808,49 @@ body.single .licktrack{height:32px}
   padding:calc(2.2 * var(--cu)) 0;border-radius:999px;color:#2a1700;
   background:linear-gradient(90deg,#ffd27a,#f0a431);border:1px solid rgba(255,240,200,.8);
   box-shadow:0 2px 6px rgba(0,0,0,.55)}
+
+/* ================= Booster Packs section ================= */
+.boosterbar{display:none;flex:0 0 auto;align-items:center;gap:8px;padding:6px 12px 7px;background:linear-gradient(180deg,rgba(28,24,16,.94),rgba(16,16,20,.92));border-bottom:1px solid #3a3422;position:relative;z-index:18}
+body.boosters .boosterbar{display:flex}
+.boosterbar .bblabel{flex:0 0 auto;font-size:12px;font-weight:800;letter-spacing:.4px;color:#ffe7a3;text-transform:uppercase}
+.boosterbar .bchips{flex:1 1 auto;min-width:0;display:flex;gap:6px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:thin;scrollbar-color:#7a6430 #17171c}
+.boosterbar .bchips button{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:1px;background:#1c1c22;border:1px solid #2e2e37;border-radius:12px;padding:4px 10px;color:#d6d6dc;cursor:pointer;white-space:nowrap}
+.boosterbar .bchips button .bn{font-size:12.5px;font-weight:700}
+.boosterbar .bchips button small{font-size:10.5px;color:#9a9aa4;font-variant-numeric:tabular-nums}
+.boosterbar .bchips button:hover{background:#27272f;color:#fff}
+.boosterbar .bchips button[aria-pressed=true]{background:linear-gradient(160deg,#3a3320,#2a2618);border-color:#b8953f;color:#ffe7a3}
+.boosterbar .bchips button[aria-pressed=true] small{color:#e8c979}
+.boosterbar .bback{flex:0 0 auto;font-size:12px;padding:5px 10px;white-space:nowrap}
+body.single .boosterbar{padding:5px 8px;gap:6px}
+body.single .boosterbar .bblabel{display:none}
+
+.page.bcover{background:
+  radial-gradient(120% 80% at 50% 0%, rgba(255,216,120,.22), transparent 55%),
+  linear-gradient(165deg,#2a2418 0%,#17141c 48%,#101018 100%)}
+.bcoverin{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:1% 2% 0;position:relative;z-index:1}
+.bcoverin .bkicker{font-size:max(9px,calc(var(--pw,600px)*.018));letter-spacing:.16em;text-transform:uppercase;color:#e8c979;font-weight:800}
+.bcoverin h2{margin:.4% 0 0;font-size:max(16px,calc(var(--pw,600px)*.052));line-height:1.05;color:#fff6d8;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+.bcoverin .bera{margin-top:.3%;font-size:max(10px,calc(var(--pw,600px)*.022));color:#d9c89a;font-weight:700}
+.bprog{width:72%;height:max(6px,calc(var(--pw,600px)*.014));margin-top:1.4%;border-radius:99px;background:#2b2b33;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.bprog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2fa86a,#5fe39a)}
+.bpct{margin-top:.6%;font-size:max(11px,calc(var(--pw,600px)*.024));font-weight:800;color:#ffe7a3;font-variant-numeric:tabular-nums}
+.barts{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;gap:1.6%;padding:1% 1% .6%;}
+.barts img{display:block;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55));max-height:100%}
+.barts.n1 img{height:98%;width:auto;max-width:78%}
+.barts.n1.comp img{height:94%;max-width:94%;border-radius:8px;background:#fff}
+.barts.n2 img{height:96%;width:auto;max-width:46%}
+.barts.n3 img{height:94%;width:auto;max-width:32%}
+.barts.n4 img{height:92%;width:auto;max-width:24%}
+.barts.n4 img:nth-child(1),.barts.n4 img:nth-child(4){transform:translateY(4%) rotate(-4deg)}
+.barts.n4 img:nth-child(2),.barts.n4 img:nth-child(3){transform:translateY(-2%)}
+.barts.n5 img{height:90%;width:auto;max-width:19.5%}
+.bopen{flex:0 0 auto;margin:0 0 1.2%;border:1px solid #b8953f;background:linear-gradient(160deg,#3a3320,#2a2618);color:#ffe7a3;border-radius:999px;padding:5px 14px;font-weight:800;font-size:max(11px,calc(var(--pw,600px)*.022));cursor:pointer}
+.bopen:hover{color:#fff3c4;border-color:#e8c979}
+
+.card.missing .bdex{text-align:center;font-weight:800;font-size:calc(8.4 * var(--cu));color:#333;line-height:1.05;padding-bottom:2%}
+.card.missing .num.bcode{font-size:calc(8.6 * var(--cu));padding-bottom:3%;white-space:nowrap}
+.bother{position:absolute;left:6%;right:6%;top:4%;z-index:3;pointer-events:none;text-align:center;font-size:calc(7.2 * var(--cu));font-weight:800;letter-spacing:.1px;color:#3d3418;background:rgba(255,244,210,.95);border:1px solid rgba(184,149,63,.75);border-radius:999px;padding:1.6% 2%;line-height:1.15}
+
 </style>
 </head>
 <body>
@@ -843,7 +886,6 @@ body.single .licktrack{height:32px}
       <option value="dex">Sort: Pokédex #</option>
       <option value="val-desc">Sort: Value (High → Low)</option>
       <option value="val-asc">Sort: Value (Low → High)</option>
-      <option value="set">Sort: Booster Pack</option>
     </select>
     <button class="btn valuepill" id="valuePill" hidden aria-haspopup="dialog" aria-controls="statsOv" title="Estimated binder value (TCGplayer market prices). Open stats"></button>
     <button class="btn" id="statsBtn" aria-haspopup="dialog" aria-controls="statsOv">📊 Stats</button>
@@ -851,6 +893,11 @@ body.single .licktrack{height:32px}
 </header>
 
 <nav class="regions" id="regions" aria-label="Jump to a region"></nav>
+<div class="boosterbar" id="boosterBar" aria-label="Choose a booster pack">
+  <span class="bblabel">Booster Packs</span>
+  <div class="bchips" id="boosterChips"></div>
+  <button type="button" class="btn bback" data-bback>Back to Paldea</button>
+</div>
 
 <main class="stage" id="stage">
   <button class="edge prev" id="edgePrev" aria-label="Turn to previous page"><span>‹</span></button>
@@ -1331,6 +1378,7 @@ function computeSingle() {
   return window.innerWidth < 900 || window.innerHeight > window.innerWidth * 1.15;
 }
 function onResize() {
+  if (typeof boosterMode !== 'undefined' && boosterMode) return;
   const s = computeSingle();
   if (s !== single) {
     single = s;
@@ -2253,6 +2301,370 @@ stepViewer = function (d) {
     if (i >= 0) { const j = i + d; if (j >= 0 && j < sortedSeq.length) fillViewer(sortedSeq[j]); return; }
   }
   _stepViewerSort(d);
+};
+
+
+/* ================= Booster Packs section (past Paldea) ================= */
+let boosterMode = false;
+let bPage = 1;
+let nationalPage = 1;
+let nationalPages = 65;
+let bSeq = [];
+const boosterSets = () => (DATA && DATA.boosterBinders) || [];
+
+function normCardKey(code) {
+  const left = String(code || '').split('/')[0].trim().toUpperCase();
+  if (/^\d+$/.test(left)) return String(parseInt(left, 10));
+  return left;
+}
+function ownedFromSet(setName) {
+  const map = new Map();
+  for (const m of MON) {
+    if (m.owned && m.card && m.set === setName) map.set(m.n + '|' + normCardKey(m.code), m);
+  }
+  return map;
+}
+function rebuildBoosterSeq() {
+  const seq = [];
+  boosterSets().forEach((set, si) => {
+    if (!single && seq.length % 2 === 1) seq.push({type: 'blank'});
+    const start = seq.length + 1;
+    seq.push({type: 'cover', si});
+    const pages = Math.ceil(set.cards.length / PER) || 1;
+    for (let p = 0; p < pages; p++) seq.push({type: 'slots', si, start: p * PER});
+    set._coverPage = start;
+  });
+  bSeq = seq;
+  return seq;
+}
+function boosterSlotHTML(set, slot, eager) {
+  const n = slot.dex;
+  const m = MON[n - 1] || {n, name: slot.name, owned: false};
+  const ownedMap = set._ownedMap || (set._ownedMap = ownedFromSet(set.name));
+  const hit = ownedMap.get(n + '|' + slot.key);
+  const name = esc(slot.name || m.name);
+  if (hit) {
+    let inner = '<img class="tcgimg" src="' + esc(hit.card) + '" alt="' + name + ' card ' + esc(hit.code || slot.code) + '" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async" draggable="false">';
+    if (typeof hit.price === 'number') inner += priceTagHTML(hit);
+    if (hit.replace) inner += '<span class="rbadge" aria-hidden="true">To be replaced</span>';
+    const label = '#' + n + ' ' + (slot.name || m.name) + ', ' + slot.code + ', owned from ' + set.name;
+    return '<div class="slot owned tcg" data-n="' + n + '" role="img" aria-label="' + esc(label) + '"><div class="card owned tcg">' + inner + '</div></div>';
+  }
+  let pill = '';
+  if (m.owned) {
+    const other = m.card && m.set && m.set !== set.name;
+    pill = '<span class="bother">' + (other ? 'Owned (other set)' : 'Owned') + '</span>';
+  }
+  const inner = pill +
+    '<div class="art"><img src="art/' + n + '.webp" alt="' + name + '" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async" draggable="false"></div>' +
+    '<div class="nm">' + name + '</div>' +
+    '<div class="num bcode">' + esc(slot.code) + ' · #' + String(n).padStart(3, '0') + '</div>';
+  const label = '#' + n + ' ' + (slot.name || m.name) + ', ' + slot.code + ', not owned from ' + set.name;
+  return '<div class="slot missing" data-n="' + n + '" role="img" aria-label="' + esc(label) + '"><div class="card missing">' + inner + '</div></div>';
+}
+function boosterCoverHTML(set, side) {
+  const pct = set.slots ? Math.round(set.owned / set.slots * 1000) / 10 : 0;
+  const arts = set.packs || [];
+  const comp = arts.length === 1 && arts[0].kind === 'compilation';
+  const n = Math.max(1, Math.min(5, arts.length || 1));
+  const imgs = arts.map(p => '<img src="' + esc(p.src) + '" alt="' + esc(set.name) + ' booster pack art" decoding="async" draggable="false">').join('');
+  const year = (set.released || '').slice(0, 4);
+  const era = [set.series, year].filter(Boolean).join(' · ');
+  return '<div class="page bcover ' + side + '"><div class="bcoverin">' +
+    '<div class="bkicker">Booster Pack</div>' +
+    '<h2>' + esc(set.name) + '</h2>' +
+    (era ? '<div class="bera">' + esc(era) + '</div>' : '') +
+    '<div class="bprog" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
+    '<div class="bpct">' + set.owned + ' / ' + set.slots + ' from this set</div>' +
+    '<div class="barts n' + n + (comp ? ' comp' : '') + '">' + imgs + '</div>' +
+    '<button type="button" class="bopen" data-open-set="' + esc(set.id) + '">Open binder ›</button>' +
+    '</div><div class="pfoot">' + esc(set.name) + ' · Cover</div></div>';
+}
+function boosterPageHTML(p, side, eager) {
+  const item = bSeq[p - 1];
+  if (!item || item.type === 'blank') return '<div class="page blank ' + side + '" aria-hidden="true"></div>';
+  const set = boosterSets()[item.si];
+  if (item.type === 'cover') return boosterCoverHTML(set, side);
+  const slice = set.cards.slice(item.start, item.start + PER);
+  let slots = '';
+  let filled = 0;
+  const ownedMap = set._ownedMap || (set._ownedMap = ownedFromSet(set.name));
+  for (let i = 0; i < PER; i++) {
+    const slot = slice[i];
+    if (!slot) { slots += '<div class="slot empty" aria-hidden="true"></div>'; continue; }
+    if (ownedMap.get(slot.dex + '|' + slot.key)) filled++;
+    slots += boosterSlotHTML(set, slot, eager);
+  }
+  const pageNo = Math.floor(item.start / PER) + 1;
+  const pages = Math.ceil(set.cards.length / PER);
+  const a = slice[0] ? slice[0].code : '';
+  const b = slice.length ? slice[slice.length - 1].code : '';
+  return '<div class="page ' + side + '" data-bpage="' + p + '"><div class="grid">' + slots + '</div>' +
+    '<div class="pfoot">' + esc(set.name) + ' · Page ' + pageNo + '/' + pages + ' · ' + esc(a) + (a !== b ? '–' + esc(b) : '') + ' · ' + filled + '/' + slice.length + '</div></div>';
+}
+function currentBoosterSet() {
+  const item = bSeq[bPage - 1] || bSeq[bPage] || bSeq[0];
+  if (!item) return null;
+  if (item.type === 'blank') return boosterSets()[(bSeq[bPage] || {}).si] || null;
+  return boosterSets()[item.si] || null;
+}
+function renderBoosterBar() {
+  const bar = $('boosterBar');
+  if (!bar) return;
+  const cur = currentBoosterSet();
+  bar.querySelector('.bchips').innerHTML = boosterSets().map(s =>
+    '<button type="button" data-bset="' + esc(s.id) + '" aria-pressed="' + (cur && cur.id === s.id ? 'true' : 'false') + '">' +
+    '<span class="bn">' + esc(s.name) + '</span><small>' + s.owned + ' / ' + s.slots + ' from this set</small></button>'
+  ).join('');
+  const active = bar.querySelector('[aria-pressed=true]');
+  if (active && bar.querySelector('.bchips').scrollWidth > bar.querySelector('.bchips').clientWidth) {
+    const strip = bar.querySelector('.bchips');
+    const left = active.offsetLeft - strip.offsetLeft;
+    if (left < strip.scrollLeft || left + active.offsetWidth > strip.scrollLeft + strip.clientWidth) strip.scrollTo({left: Math.max(0, left - 12)});
+  }
+}
+function enterBoosters(targetPage) {
+  if (!boosterSets().length) return;
+  hideCover();
+  if (document.body.classList.contains('listmode')) { filter = 'all'; setFilterButtons(); applyMode(); }
+  if (!boosterMode) nationalPage = page;
+  boosterMode = true;
+  document.body.classList.add('boosters');
+  rebuildBoosterSeq();
+  nationalPages = Math.ceil(TOTAL / PER);
+  PAGES = Math.max(1, bSeq.length);
+  bPage = Math.max(1, Math.min(PAGES, targetPage || 1));
+  if (!single && bPage % 2 === 0) bPage -= 1;
+  page = bPage;
+  render();
+  updateRegions();
+}
+function exitBoosters(toPage) {
+  if (!boosterMode) return;
+  boosterMode = false;
+  document.body.classList.remove('boosters');
+  PAGES = nationalPages || Math.ceil(TOTAL / PER);
+  page = normPage(toPage == null ? nationalPage : toPage);
+  render();
+  updateRegions();
+}
+function jumpBoosterSet(id) {
+  rebuildBoosterSeq();
+  const set = boosterSets().find(s => s.id === id);
+  if (!set) return;
+  enterBoosters(set._coverPage || 1);
+}
+
+const _pageHTMLBoost = pageHTML;
+pageHTML = function (p, side, eager) {
+  if (boosterMode) return boosterPageHTML(p, side, eager);
+  return _pageHTMLBoost(p, side, eager);
+};
+const _spreadHTMLBoost = spreadHTML;
+spreadHTML = function (leftPage, eager) {
+  if (!boosterMode) return _spreadHTMLBoost(leftPage, eager);
+  if (single) return boosterPageHTML(leftPage, 'single', eager);
+  return boosterPageHTML(leftPage, 'left', eager) + boosterPageHTML(leftPage + 1, 'right', eager) +
+    '<div class="spine"></div>' + [12.5, 37.5, 62.5, 87.5].map(t => '<div class="ring" style="top:calc(' + t + '% - 1.6%)"></div>').join('');
+};
+const _canGoBoost = canGo;
+canGo = function (dir) {
+  if (!boosterMode) {
+    if (dir > 0 && (isSpread() ? page + 1 : page) >= PAGES && boosterSets().length) return true;
+    return _canGoBoost(dir);
+  }
+  if (dir > 0) return (isSpread() ? page + 1 : page) < bSeq.length;
+  return true; // previous from the first booster page returns to Paldea
+};
+const _turnBoost = turn;
+turn = function (dir) {
+  if (!DATA || coverShown || overlayOpen()) return _turnBoost(dir);
+  if (!boosterMode && dir > 0 && (isSpread() ? page + 1 : page) >= PAGES && boosterSets().length) {
+    enterBoosters(1);
+    return;
+  }
+  if (boosterMode && dir < 0 && page <= 1) {
+    exitBoosters(nationalPages);
+    return;
+  }
+  if (boosterMode && single && dir > 0) {
+    // skip blank pages on mobile
+    let next = page + 1;
+    while (next <= bSeq.length && bSeq[next - 1] && bSeq[next - 1].type === 'blank') next++;
+    if (next > bSeq.length) return;
+    if (next !== page + 1) { page = next; bPage = next; render(); return; }
+  }
+  if (boosterMode && single && dir < 0) {
+    let prev = page - 1;
+    while (prev >= 1 && bSeq[prev - 1] && bSeq[prev - 1].type === 'blank') prev--;
+    if (prev < 1) { exitBoosters(nationalPages); return; }
+    if (prev !== page - 1) { page = prev; bPage = prev; render(); return; }
+  }
+  _turnBoost(dir);
+  if (boosterMode) bPage = page;
+};
+const _updateUIBoost = updateUI;
+updateUI = function () {
+  if (!boosterMode) {
+    _updateUIBoost();
+    const atEnd = (isSpread() ? page + 1 : page) >= PAGES;
+    if (atEnd && boosterSets().length) {
+      for (const id of ['nextBtn', 'edgeNext']) $(id).disabled = false;
+    }
+    return;
+  }
+  bPage = page;
+  const set = currentBoosterSet();
+  const item = bSeq[page - 1];
+  let label = 'Booster Packs';
+  if (set && item) {
+    if (item.type === 'cover') label = set.name + ' · Cover';
+    else if (item.type === 'slots') label = set.name + ' · Page ' + (Math.floor(item.start / PER) + 1);
+    else label = set.name;
+  }
+  $('pageInd').textContent = label;
+  for (const id of ['prevBtn', 'edgePrev']) $(id).disabled = false;
+  const atEnd = (isSpread() ? page + 1 : page) >= bSeq.length;
+  for (const id of ['nextBtn', 'edgeNext']) $(id).disabled = atEnd;
+  renderBoosterBar();
+  const scrub = $('scrubber');
+  if (scrub) {
+    scrub.max = Math.max(1, bSeq.length);
+    scrub.value = page;
+    const set = currentBoosterSet();
+    const label = set ? ('Booster Packs · ' + set.name) : 'Booster Packs';
+    $('scrubLabel').textContent = label;
+    scrub.setAttribute('aria-valuetext', label);
+    paintLickTongue(page);
+  }
+};
+const _updateRegionsBoost = updateRegions;
+updateRegions = function () {
+  if (!boosterMode) { _updateRegionsBoost(); return; }
+  $('regions').querySelectorAll('button').forEach(btn => {
+    const on = btn.dataset.region === 'boosters';
+    btn.classList.toggle('active', on);
+    if (on) btn.setAttribute('aria-current', 'true'); else btn.removeAttribute('aria-current');
+  });
+  if (document.body.dataset.region !== 'Paldea') document.body.dataset.region = 'Paldea';
+  if (bgReady && !coverShown) syncBackground();
+};
+const _buildRegionsBoost = buildRegions;
+buildRegions = function () {
+  _buildRegionsBoost();
+  const sets = boosterSets();
+  const owned = sets.reduce((a, s) => a + s.owned, 0);
+  const slots = sets.reduce((a, s) => a + s.slots, 0);
+  const pct = slots ? owned / slots * 100 : 0;
+  $('regions').insertAdjacentHTML('beforeend',
+    '<button type="button" data-region="boosters" aria-label="Booster Packs, ' + sets.length + ' sets, ' + owned + ' of ' + slots + ' from these sets">' +
+    'Booster Packs<small>' + sets.length + ' sets</small>' +
+    '<span class="rp" aria-hidden="true"><span class="rpb"><i style="width:' + pct.toFixed(1) + '%"></i></span><span class="rpc">' + owned + '/' + slots + '</span></span></button>');
+};
+$('regions').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-region="boosters"]');
+  if (!b) return;
+  e.stopImmediatePropagation();
+  jumpBoosterSet(boosterSets()[0] && boosterSets()[0].id);
+}, true);
+
+const _jumpRegionBoost = jumpRegion;
+jumpRegion = function (i) {
+  if (boosterMode) exitBoosters(nationalPage);
+  _jumpRegionBoost(i);
+};
+const _jumpToBoost = jumpTo;
+jumpTo = function (n) {
+  if (boosterMode) exitBoosters(pageOf(n));
+  _jumpToBoost(n);
+};
+const _goToPageBoost = goToPage;
+goToPage = function (p, h) {
+  if (boosterMode) exitBoosters(p);
+  _goToPageBoost(p, h);
+};
+const _showCoverBoost = showCover;
+showCover = function () {
+  if (boosterMode) {
+    boosterMode = false;
+    document.body.classList.remove('boosters');
+    PAGES = nationalPages || Math.ceil(TOTAL / PER);
+    page = nationalPage || 1;
+  }
+  _showCoverBoost();
+};
+const _onResizeBoost = onResize;
+onResize = function () {
+  if (!boosterMode) { _onResizeBoost(); return; }
+  const prevItem = bSeq[page - 1];
+  const s = computeSingle();
+  if (s !== single) {
+    single = s;
+    document.body.classList.toggle('single', single);
+  }
+  rebuildBoosterSeq();
+  PAGES = Math.max(1, bSeq.length);
+  // keep the same set/page if possible
+  if (prevItem && prevItem.type !== 'blank') {
+    const set = boosterSets()[prevItem.si];
+    let target = set && set._coverPage ? set._coverPage : 1;
+    if (prevItem.type === 'slots') {
+      const idx = bSeq.findIndex(it => it.type === 'slots' && it.si === prevItem.si && it.start === prevItem.start);
+      if (idx >= 0) target = idx + 1;
+    }
+    bPage = target;
+    if (!single && bPage % 2 === 0) bPage -= 1;
+    page = bPage;
+  }
+  applyMode();
+  render();
+};
+window.addEventListener('resize', () => { if (boosterMode) onResize(); });
+
+document.addEventListener('click', (e) => {
+  const open = e.target.closest('[data-open-set]');
+  if (open && boosterMode) {
+    const set = boosterSets().find(s => s.id === open.dataset.openSet);
+    if (!set) return;
+    const cover = set._coverPage || 1;
+    const next = cover + 1;
+    if (single) { page = next; bPage = next; render(); }
+    else {
+      // cover is the left page; page 1 of slots is already on the right. Advance to the next spread.
+      const target = cover + 2;
+      if (target <= bSeq.length) { page = (!single && target % 2 === 0) ? target - 1 : target; bPage = page; render(); }
+    }
+    return;
+  }
+  const chip = e.target.closest('[data-bset]');
+  if (chip) jumpBoosterSet(chip.dataset.bset);
+});
+$('boosterBar') && $('boosterBar').addEventListener('click', (e) => {
+  if (e.target.closest('[data-bback]')) exitBoosters(nationalPages);
+});
+
+
+const _updateScrubberBoost = updateScrubber;
+updateScrubber = function (p) {
+  if (!boosterMode) { _updateScrubberBoost(p); return; }
+  const s = $('scrubber');
+  s.max = Math.max(1, bSeq.length);
+  if (p == null) p = page;
+  if (document.activeElement !== s || p === page) s.value = page;
+  const set = currentBoosterSet();
+  const label = set ? ('Booster Packs · ' + set.name) : 'Booster Packs';
+  $('scrubLabel').textContent = label;
+  s.setAttribute('aria-valuetext', label);
+  paintLickTongue(page);
+};
+const _scrubCommitBoost = scrubCommit;
+scrubCommit = function () {
+  if (!boosterMode) { _scrubCommitBoost(); return; }
+  const p = +$('scrubber').value;
+  let t = Math.max(1, Math.min(bSeq.length, p));
+  if (!single && t % 2 === 0) t -= 1;
+  if (animating && current) current.finish();
+  page = t; bPage = t; render();
 };
 
 /* ---------- boot ---------- */
