@@ -916,6 +916,12 @@ body.boosters.searching .binder, body.boosters.searching .edge{visibility:hidden
 body.single .bsearchrow{padding:5px 8px}
 body.single .bgrid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
 
+
+.bpackprice{flex:0 0 auto;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;margin:.7% 0 .2%;padding:5px 14px 6px;border-radius:999px;border:1px solid #e8c979;background:linear-gradient(160deg,#3a3320,#221e14);color:#ffe7a3;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.35);line-height:1.05}
+.bpackprice b{font-size:max(13px,calc(var(--pw,600px)*.032));font-weight:900;color:#fff6d8;letter-spacing:.2px}
+.bpackprice small{font-size:max(9px,calc(var(--pw,600px)*.016));font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#e8c979}
+a.bpackprice:hover{border-color:#fff1b8;color:#fff}
+
 </style>
 </head>
 <body>
@@ -2442,6 +2448,15 @@ function boosterSlotHTML(set, slot, eager, idx) {
     '<div class="num bcode">' + esc(slot.code) + ' · #' + String(n).padStart(3, '0') + '</div>';
   return '<div class="slot missing" data-n="' + n + '"' + battr + ' role="img" aria-label="' + esc(label) + '"><div class="card missing">' + inner + '</div></div>';
 }
+function boosterPackPriceHTML(set) {
+  const has = typeof set.packPrice === 'number';
+  const label = has ? ('1 Booster Pack: ' + money(set.packPrice)) : '1 Booster Pack: Price N/A';
+  const inner = '<b>' + esc(label) + '</b><small>TCGplayer Market</small>';
+  if (has && set.packUrl && /^https:\/\/www\.tcgplayer\.com\//.test(set.packUrl)) {
+    return '<a class="bpackprice" href="' + esc(set.packUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(set.name + ' ' + label + ', TCGplayer Market') + '">' + inner + '</a>';
+  }
+  return '<div class="bpackprice">' + inner + '</div>';
+}
 function boosterCoverHTML(set, side) {
   const pct = set.slots ? Math.round(set.owned / set.slots * 1000) / 10 : 0;
   const arts = set.packs || [];
@@ -2456,6 +2471,7 @@ function boosterCoverHTML(set, side) {
     (era ? '<div class="bera">' + esc(era) + '</div>' : '') +
     '<div class="bprog" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
     '<div class="bpct">' + set.owned + ' / ' + set.slots + ' from this set</div>' +
+    boosterPackPriceHTML(set) +
     '<div class="barts n' + n + (comp ? ' comp' : '') + '">' + imgs + '</div>' +
     '<button type="button" class="bopen" data-open-set="' + esc(set.id) + '">Open binder ›</button>' +
     '</div><div class="pfoot">' + esc(set.name) + ' · Cover</div></div>';

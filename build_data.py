@@ -72,6 +72,16 @@ def _booster_img(sid, key):
             _BOOSTER_IMGS = {}
     return (_BOOSTER_IMGS.get(sid) or {}).get(key)
 
+def booster_pack_price(sid):
+    path = os.path.join(HERE, "..", "booster_pack_prices.json")
+    if not os.path.exists(path):
+        return None
+    try:
+        with open(path, encoding="utf-8") as f:
+            return (json.load(f).get("sets") or {}).get(sid)
+    except Exception:
+        return None
+
 def build_booster_binders(entries, cards):
     if not os.path.exists(BOOSTER_DB):
         return []
@@ -140,7 +150,8 @@ def build_booster_binders(entries, cards):
             files = sorted([f for f in os.listdir(pdir) if f.endswith(".webp")], key=lambda f: (len(f), f))
             for f in files:
                 packs.append({"src": f"packs/{sid}/{f}", "kind": "compilation" if sid in PACK_COMPILATION else "pack"})
-        out.append({
+        price_info = booster_pack_price(sid)
+        rec = {
             "id": sid,
             "name": set_name,
             "series": info.get("series") or "",
@@ -150,7 +161,15 @@ def build_booster_binders(entries, cards):
             "slots": len(slots),
             "packs": packs,
             "cards": slots,
-        })
+        }
+        if price_info:
+            if price_info.get("packPrice") is not None:
+                rec["packPrice"] = price_info["packPrice"]
+            if price_info.get("packUrl"):
+                rec["packUrl"] = price_info["packUrl"]
+            if price_info.get("productName"):
+                rec["packProduct"] = price_info["productName"]
+        out.append(rec)
     out.sort(key=lambda s: (-s["owned"], s["released"] or "", s["name"]))
     return out
 
