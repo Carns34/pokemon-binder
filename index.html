@@ -922,6 +922,23 @@ body.single .bgrid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap
 .bpackprice small{font-size:max(9px,calc(var(--pw,600px)*.016));font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#e8c979}
 a.bpackprice:hover{border-color:#fff1b8;color:#fff}
 
+
+/* Booster Packs price pills: green owned, muted red missing, gold missing chase */
+.bpill{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);z-index:5;pointer-events:none;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-weight:800;line-height:1;
+  font-size:clamp(8px,calc(var(--pw,600px)*.022),13px);font-variant-numeric:tabular-nums;white-space:nowrap;
+  padding:.32em .58em .34em;border-radius:999px;filter:none !important}
+.bpill.own{color:#f3fff7;background:#1f8a4c;border:1px solid #8ee0ad;box-shadow:0 1px 3px rgba(0,0,0,.7)}
+.bpill.miss{color:#ffe8ea;background:rgba(122,42,52,.92);border:1px solid rgba(214,122,132,.85);box-shadow:0 1px 3px rgba(0,0,0,.65)}
+.bpill.chase{color:#3a2700;background:linear-gradient(160deg,#ffe9a3,#f0c14b 55%,#d39a22);border:1px solid #fff1bf;
+  box-shadow:0 1px 4px rgba(0,0,0,.75), 0 0 8px rgba(240,193,75,.7)}
+.slot.bshade .bnum{bottom:16%}
+.bvar .bprice{position:absolute;right:6px;bottom:6px;font-weight:800;font-size:11px;border-radius:999px;padding:2px 7px;line-height:1.2}
+.bvar .bprice.own{color:#f3fff7;background:#1f8a4c;border:1px solid #8ee0ad}
+.bvar .bprice.miss{color:#ffe8ea;background:rgba(122,42,52,.94);border:1px solid rgba(214,122,132,.85)}
+.bvar .bprice.chase{color:#3a2700;background:linear-gradient(160deg,#ffe9a3,#f0c14b 55%,#d39a22);border:1px solid #fff1bf;box-shadow:0 0 7px rgba(240,193,75,.65)}
+.vprice .bpill{position:static;transform:none;display:inline-block;font-size:14px;margin:0 0 6px}
+
 </style>
 </head>
 <body>
@@ -2416,6 +2433,11 @@ function rebuildBoosterSeq() {
   bSeq = seq;
   return seq;
 }
+function boosterPricePill(price, owned, cls) {
+  if (typeof price !== 'number') return '';
+  const kind = owned ? 'own' : (price >= 10 ? 'chase' : 'miss');
+  return '<span class="' + (cls || 'bpill') + ' ' + kind + '">' + money(price) + '</span>';
+}
 function boosterSlotHTML(set, slot, eager, idx) {
   const n = slot.dex;
   const m = (n ? MON[n - 1] : null) || {n, name: slot.name, owned: false};
@@ -2425,7 +2447,8 @@ function boosterSlotHTML(set, slot, eager, idx) {
   const battr = ' data-bset="' + esc(set.id) + '" data-bidx="' + idx + '"';
   if (hit) {
     let inner = '<img class="tcgimg" src="' + esc(hit.card) + '" alt="' + name + ' card ' + esc(hit.code || slot.code) + '" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async" draggable="false">';
-    if (typeof hit.price === 'number') inner += priceTagHTML(hit);
+    const ownedPrice = typeof hit.price === 'number' ? hit.price : slot.price;
+    inner += boosterPricePill(ownedPrice, true);
     if (hit.replace) inner += '<span class="rbadge" aria-hidden="true">To be replaced</span>';
     const label = '#' + n + ' ' + (slot.name || m.name) + ', ' + slot.code + ', owned from ' + set.name;
     return '<div class="slot owned tcg" data-n="' + n + '"' + battr + ' role="img" aria-label="' + esc(label) + '"><div class="card owned tcg">' + inner + '</div></div>';
@@ -2439,7 +2462,7 @@ function boosterSlotHTML(set, slot, eager, idx) {
   if (slot.img) {
     const inner = '<img class="bshadeimg" src="' + esc(slot.img) + '" alt="' + name + ' card ' + esc(slot.code) + '" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async" draggable="false" referrerpolicy="no-referrer">' +
       '<span class="bscrim" aria-hidden="true"></span>' + pill +
-      '<span class="bnum">' + esc(slot.code) + '</span>';
+      '<span class="bnum">' + esc(slot.code) + '</span>' + boosterPricePill(slot.price, false);
     return '<div class="slot missing bshade" data-n="' + n + '"' + battr + ' role="img" aria-label="' + esc(label) + '"><div class="card missing bshade">' + inner + '</div></div>';
   }
   const inner = pill +
@@ -2857,10 +2880,17 @@ function fillBoosterViewer(set, slot, ownedHit) {
   box.className = 'vprice';
   if (ownedHit) {
     fillViewerPrice(ownedHit, true);
+    const ownedPrice = typeof ownedHit.price === 'number' ? ownedHit.price : slot.price;
+    if (typeof ownedPrice === 'number') {
+      box.hidden = false;
+      box.insertAdjacentHTML('afterbegin', boosterPricePill(ownedPrice, true));
+    }
   } else {
     box.hidden = false;
     const q = encodeURIComponent((slot.name || m.name) + ' ' + set.name);
-    box.innerHTML = '<a class="vp-link" href="https://www.tcgplayer.com/search/pokemon/product?q=' + q + '" target="_blank" rel="noopener noreferrer">Search on TCGplayer ↗</a>';
+    box.innerHTML = (typeof slot.price === 'number' ? boosterPricePill(slot.price, false) : '') +
+      '<div class="vp-main">TCGplayer Market: <b>' + (typeof slot.price === 'number' ? money(slot.price) : 'not available') + '</b></div>' +
+      '<a class="vp-link" href="https://www.tcgplayer.com/search/pokemon/product?q=' + q + '" target="_blank" rel="noopener noreferrer">Search on TCGplayer ↗</a>';
   }
   $('vNote').hidden = true;
   $('vNote').textContent = '';
@@ -2998,7 +3028,8 @@ function renderBoosterSearch() {
     for (const r of rows) {
       const owned = !!r.hit;
       const src = owned ? r.hit.card : (r.slot.img || '');
-      const price = owned && typeof r.hit.price === 'number' ? '<span class="bprice">' + money(r.hit.price) + '</span>' : '';
+      const shownPrice = owned && typeof r.hit.price === 'number' ? r.hit.price : r.slot.price;
+      const price = boosterPricePill(shownPrice, owned, 'bprice');
       h += '<article class="bvar ' + (owned ? 'own' : 'miss') + '">' +
         '<div class="bpic" data-bset="' + esc(r.set.id) + '" data-bidx="' + r.idx + '" role="button" tabindex="0" aria-label="' + esc(r.slot.name + ' ' + r.set.name + ' ' + r.slot.code) + '">' +
         (src ? '<img src="' + esc(src) + '" alt="' + esc(r.slot.name) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '') +

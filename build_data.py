@@ -154,6 +154,23 @@ BOOSTER_RELEASE_DATES = {
     "sm11": "2019-08-02"
 }
 
+BOOSTER_CARD_PRICES = os.path.join(HERE, "..", "booster_card_prices.json")
+_BOOSTER_CARD_PRICES = None
+
+def booster_card_price(sid, key):
+    global _BOOSTER_CARD_PRICES
+    if _BOOSTER_CARD_PRICES is None:
+        if os.path.exists(BOOSTER_CARD_PRICES):
+            try:
+                with open(BOOSTER_CARD_PRICES, encoding="utf-8") as f:
+                    _BOOSTER_CARD_PRICES = json.load(f).get("sets") or {}
+            except Exception:
+                _BOOSTER_CARD_PRICES = {}
+        else:
+            _BOOSTER_CARD_PRICES = {}
+    val = (_BOOSTER_CARD_PRICES.get(sid) or {}).get(key)
+    return val if isinstance(val, (int, float)) else None
+
 def build_booster_binders(entries, cards):
     if not os.path.exists(BOOSTER_DB):
         return []
@@ -226,6 +243,9 @@ def build_booster_binders(entries, cards):
             img = _booster_img(sid, slot["key"])
             if img:
                 slot["img"] = img
+            price = booster_card_price(sid, slot["key"])
+            if price is not None:
+                slot["price"] = price
             slots.append(slot)
         for sub_id, prefix in BOOSTER_SUBSETS.get(sid, []):
             sub_cards = db.get(sub_id, {}).get("cards", [])
@@ -241,6 +261,9 @@ def build_booster_binders(entries, cards):
                 img = _booster_img(sid, slot["key"])
                 if img:
                     slot["img"] = img
+                price = booster_card_price(sid, slot["key"])
+                if price is not None:
+                    slot["price"] = price
                 slots.append(slot)
         packs = []
         pdir = os.path.join(PACK_ART_DIR, sid)
