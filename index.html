@@ -880,6 +880,42 @@ body.single .boosterbar .bblabel{display:none}
 .slot.bshade.bfallback{padding:0;background:transparent}
 .slot.bshade.bfallback .card.bshade{inset:3.5%;background:#fbfbfa;color:#0b0b0b;border-radius:3px;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(0,0,0,.6)}
 
+
+.bsearchrow{display:none;align-items:center;gap:8px;padding:6px 12px 8px;background:linear-gradient(180deg,rgba(18,16,14,.96),rgba(12,12,16,.94));border-bottom:1px solid #3a3422;position:relative;z-index:18}
+body.boosters .bsearchrow{display:flex}
+.bsearchbox{position:relative;flex:1 1 auto;max-width:720px}
+.bsearchbox input{width:100%;box-sizing:border-box;background:#141418;color:#f4efe2;border:1px solid #6d5a25;border-radius:999px;padding:8px 36px 8px 14px;font-size:14px;font-weight:600}
+.bsearchbox input::placeholder{color:#b7ab86;font-weight:600}
+.bsearchbox input:focus{outline:2px solid #e8c979;outline-offset:1px}
+#boosterSearch::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
+.bsearchclear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;border:0;border-radius:50%;background:#2a2618;color:#ffe7a3;font-size:16px;line-height:1;cursor:pointer}
+.bsearchclear[hidden]{display:none}
+.bsearchpanel{display:none;position:absolute;inset:0;z-index:16;overflow:auto;padding:14px 18px 28px;background:linear-gradient(180deg,rgba(10,10,14,.94),rgba(8,8,12,.96))}
+body.boosters.searching .bsearchpanel{display:block}
+body.boosters.searching .binder, body.boosters.searching .edge{visibility:hidden}
+.bsum{color:#ffe7a3;font-weight:800;font-size:15px;margin:0 0 8px}
+.bpacks{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.bpacks button{border:1px solid #6d5a25;background:#221e14;color:#ffe7a3;border-radius:999px;padding:5px 10px;font-weight:700;font-size:12.5px;cursor:pointer}
+.bpacks button[aria-pressed=true]{background:linear-gradient(160deg,#4a3d1c,#2e2714);border-color:#e8c979;color:#fff6d8}
+.bfilters{display:flex;gap:6px;margin:0 0 12px}
+.bfilters button{border:1px solid #3a3a44;background:#1a1a20;color:#ddd;border-radius:999px;padding:4px 10px;font-weight:700;font-size:12px;cursor:pointer}
+.bfilters button[aria-pressed=true]{border-color:#e8c979;color:#ffe7a3;background:#2a2618}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
+.bvar{background:#16161c;border:1px solid #2c2c34;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.bvar .bpic{position:relative;aspect-ratio:63/88;border-radius:8px;overflow:hidden;background:#0c0c10;cursor:zoom-in}
+.bvar .bpic img{width:100%;height:100%;object-fit:contain;display:block}
+.bvar.miss .bpic img{filter:brightness(.82) saturate(.9)}
+.bvar .bbadge{position:absolute;top:6px;left:6px;font-size:10px;font-weight:800;border-radius:999px;padding:2px 7px}
+.bvar.own .bbadge{background:#1f7a45;color:#eafff2}
+.bvar.miss .bbadge{background:rgba(20,20,24,.82);color:#f0e6c8;border:1px solid rgba(232,201,121,.5)}
+.bvar .bprice{position:absolute;right:6px;bottom:6px;background:rgba(8,8,10,.82);color:#ffe7a3;font-weight:800;font-size:11px;border-radius:999px;padding:2px 6px}
+.bvar .bvn{font-weight:800;color:#fff6d8;font-size:13px;line-height:1.15}
+.bvar .bvm{color:#cbb98a;font-size:11.5px;font-weight:700}
+.bvar .bjump{margin-top:auto;border:1px solid #6d5a25;background:#241f14;color:#ffe7a3;border-radius:999px;padding:4px 8px;font-weight:800;font-size:11.5px;cursor:pointer}
+.bempty{color:#d9c89a;font-weight:700;padding:18px 4px}
+body.single .bsearchrow{padding:5px 8px}
+body.single .bgrid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+
 </style>
 </head>
 <body>
@@ -928,7 +964,15 @@ body.single .boosterbar .bblabel{display:none}
   <button type="button" class="btn bback" data-bback>Back to Paldea</button>
 </div>
 
+<div class="bsearchrow" id="boosterSearchRow">
+  <div class="bsearchbox">
+    <input id="boosterSearch" type="search" autocomplete="off" placeholder="Search a Pokémon (or card) across all 29 booster packs…" aria-label="Search a Pokémon or card across all booster packs">
+    <button type="button" class="bsearchclear" id="boosterSearchClear" hidden aria-label="Clear booster pack search">×</button>
+  </div>
+</div>
 <main class="stage" id="stage">
+  <div class="bsearchpanel" id="boosterSearchPanel" hidden></div>
+
   <button class="edge prev" id="edgePrev" aria-label="Turn to previous page"><span>‹</span></button>
   <div class="binder" id="binder" data-filter="all"></div>
   <button class="edge next" id="edgeNext" aria-label="Turn to next page"><span>›</span></button>
@@ -1484,7 +1528,7 @@ $('nextBtn').addEventListener('click', () => turn(1));
 $('edgePrev').addEventListener('click', () => turn(-1));
 $('edgeNext').addEventListener('click', () => turn(1));
 document.addEventListener('keydown', (e) => {
-  if (e.target === search) return;
+  if (e.target === search || e.target === $('boosterSearch')) return;
   if (e.target === $('scrubber')) return; // arrows move the tongue scrubber itself
   if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); turn(1); }
   else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); turn(-1); }
@@ -2827,6 +2871,167 @@ const _fillViewerBoost = fillViewer;
 fillViewer = function (n) {
   boosterView = null;
   _fillViewerBoost(n);
+};
+
+
+let bSearchQuery = '';
+let bSearchPack = '';
+let bSearchOwn = 'all';
+
+function boosterOwnedHit(set, slot) {
+  if (!slot.dex) return null;
+  const ownedMap = set._ownedMap || (set._ownedMap = ownedFromSet(set.name));
+  return ownedMap.get(slot.dex + '|' + slot.key) || null;
+}
+function boosterSearchMatches(query) {
+  const q = String(query || '').trim().toLowerCase();
+  if (!q) return [];
+  const dexQ = q.replace(/^#/, '');
+  const byDex = /^\d+$/.test(dexQ);
+  const out = [];
+  boosterSets().forEach((set, si) => {
+    set.cards.forEach((slot, idx) => {
+      let ok = false;
+      if (byDex) ok = slot.dex != null && String(slot.dex) === String(parseInt(dexQ, 10));
+      else ok = String(slot.name || '').toLowerCase().includes(q);
+      if (ok) out.push({set, si, slot, idx, hit: boosterOwnedHit(set, slot)});
+    });
+  });
+  return out;
+}
+function boosterPageForSlot(setId, idx) {
+  rebuildBoosterSeq();
+  const si = boosterSets().findIndex(s => s.id === setId);
+  for (let i = 0; i < bSeq.length; i++) {
+    const it = bSeq[i];
+    if (it && it.type === 'slots' && it.si === si && idx >= it.start && idx < it.start + PER) return i + 1;
+  }
+  const set = boosterSets()[si];
+  return set && set._coverPage ? set._coverPage : 1;
+}
+function clearBoosterSearch(keepFocus) {
+  bSearchQuery = '';
+  bSearchPack = '';
+  bSearchOwn = 'all';
+  const input = $('boosterSearch');
+  if (input) input.value = '';
+  if ($('boosterSearchClear')) $('boosterSearchClear').hidden = true;
+  document.body.classList.remove('searching');
+  const panel = $('boosterSearchPanel');
+  if (panel) { panel.hidden = true; panel.innerHTML = ''; }
+  if (keepFocus && input) input.focus();
+}
+function renderBoosterSearch() {
+  const panel = $('boosterSearchPanel');
+  const input = $('boosterSearch');
+  if (!panel || !input) return;
+  const q = input.value;
+  bSearchQuery = q;
+  $('boosterSearchClear').hidden = !q.trim();
+  if (!boosterMode || !q.trim()) {
+    document.body.classList.remove('searching');
+    panel.hidden = true;
+    panel.innerHTML = '';
+    return;
+  }
+  document.body.classList.add('searching');
+  panel.hidden = false;
+  const all = boosterSearchMatches(q);
+  const packs = [];
+  const seen = new Map();
+  for (const r of all) {
+    if (!seen.has(r.set.id)) {
+      const item = {id: r.set.id, name: r.set.name, count: 0};
+      seen.set(r.set.id, item);
+      packs.push(item);
+    }
+    seen.get(r.set.id).count++;
+  }
+  if (bSearchPack && !seen.has(bSearchPack)) bSearchPack = '';
+  let rows = all;
+  if (bSearchPack) rows = rows.filter(r => r.set.id === bSearchPack);
+  const ownedN = rows.filter(r => r.hit).length;
+  const missingN = rows.length - ownedN;
+  if (bSearchOwn === 'owned') rows = rows.filter(r => r.hit);
+  if (bSearchOwn === 'missing') rows = rows.filter(r => !r.hit);
+  const packCount = bSearchPack ? 1 : packs.length;
+  const summary = all.length
+    ? (rows.length + ' variant' + (rows.length === 1 ? '' : 's') + ' across ' + packCount + ' pack' + (packCount === 1 ? '' : 's') + ' · ' + ownedN + ' owned, ' + missingN + ' missing')
+    : 'No cards match “' + q.trim() + '” in these booster packs';
+  let h = '<p class="bsum">' + esc(summary) + '</p>';
+  if (packs.length) {
+    h += '<div class="bpacks" aria-label="Packs you can pull it from"><span class="bsum" style="align-self:center;margin:0 4px 0 0;font-size:12px">Packs you can pull it from</span>';
+    h += '<button type="button" data-bpack="" aria-pressed="' + (!bSearchPack ? 'true' : 'false') + '">All packs</button>';
+    for (const p of packs) {
+      h += '<button type="button" data-bpack="' + esc(p.id) + '" aria-pressed="' + (bSearchPack === p.id ? 'true' : 'false') + '">' + esc(p.name) + ' · ' + p.count + ' variant' + (p.count === 1 ? '' : 's') + '</button>';
+    }
+    h += '</div>';
+  }
+  h += '<div class="bfilters" role="group" aria-label="Filter owned or missing">' +
+    [['all','All'],['owned','Owned'],['missing','Missing']].map(([k,lab]) => '<button type="button" data-bown="' + k + '" aria-pressed="' + (bSearchOwn === k ? 'true' : 'false') + '">' + lab + '</button>').join('') +
+    '</div>';
+  if (!rows.length) h += '<div class="bempty">Nothing to show for this filter.</div>';
+  else {
+    h += '<div class="bgrid">';
+    for (const r of rows) {
+      const owned = !!r.hit;
+      const src = owned ? r.hit.card : (r.slot.img || '');
+      const price = owned && typeof r.hit.price === 'number' ? '<span class="bprice">' + money(r.hit.price) + '</span>' : '';
+      h += '<article class="bvar ' + (owned ? 'own' : 'miss') + '">' +
+        '<div class="bpic" data-bset="' + esc(r.set.id) + '" data-bidx="' + r.idx + '" role="button" tabindex="0" aria-label="' + esc(r.slot.name + ' ' + r.set.name + ' ' + r.slot.code) + '">' +
+        (src ? '<img src="' + esc(src) + '" alt="' + esc(r.slot.name) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '') +
+        '<span class="bbadge">' + (owned ? 'Owned' : 'Missing') + '</span>' + price +
+        '</div>' +
+        '<div class="bvn">' + esc(r.slot.name) + '</div>' +
+        '<div class="bvm">' + esc(r.set.name) + ' · ' + esc(r.slot.code) + '</div>' +
+        '<button type="button" class="bjump" data-jumpset="' + esc(r.set.id) + '" data-jumpidx="' + r.idx + '">Jump to page →</button>' +
+        '</article>';
+    }
+    h += '</div>';
+  }
+  panel.innerHTML = h;
+}
+function openBoosterSlotViewer(setId, idx) {
+  const set = boosterSets().find(x => x.id === setId);
+  const slot = set && set.cards[idx];
+  if (!set || !slot) return;
+  const hit = boosterOwnedHit(set, slot);
+  lastFocus = document.activeElement;
+  fillBoosterViewer(set, slot, hit || null);
+  $('viewer').dataset.fromList = '';
+  const v = $('viewer');
+  v.hidden = false;
+  requestAnimationFrame(() => v.classList.add('open'));
+  sizeViewerCard();
+  $('vClose').focus({preventScroll: true});
+}
+$('boosterSearch').addEventListener('input', () => { bSearchPack = ''; renderBoosterSearch(); });
+$('boosterSearch').addEventListener('keydown', (e) => {
+  e.stopPropagation();
+  if (e.key === 'Escape') { e.preventDefault(); clearBoosterSearch(true); }
+});
+$('boosterSearchClear').addEventListener('click', () => clearBoosterSearch(true));
+$('boosterSearchPanel').addEventListener('click', (e) => {
+  const pack = e.target.closest('[data-bpack]');
+  if (pack) { bSearchPack = pack.dataset.bpack || ''; renderBoosterSearch(); return; }
+  const own = e.target.closest('[data-bown]');
+  if (own) { bSearchOwn = own.dataset.bown; renderBoosterSearch(); return; }
+  const jump = e.target.closest('[data-jumpset]');
+  if (jump) {
+    const setId = jump.dataset.jumpset;
+    const idx = +jump.dataset.jumpidx;
+    const target = boosterPageForSlot(setId, idx);
+    clearBoosterSearch(false);
+    enterBoosters(target);
+    return;
+  }
+  const pic = e.target.closest('.bpic[data-bset]');
+  if (pic) openBoosterSlotViewer(pic.dataset.bset, +pic.dataset.bidx);
+});
+const _exitBoostersSearch = exitBoosters;
+exitBoosters = function (toPage) {
+  clearBoosterSearch(false);
+  _exitBoostersSearch(toPage);
 };
 
 })();
