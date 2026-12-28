@@ -2463,8 +2463,14 @@ function boosterCoverHTML(set, side) {
   const comp = arts.length === 1 && arts[0].kind === 'compilation';
   const n = Math.max(1, Math.min(5, arts.length || 1));
   const imgs = arts.map(p => '<img src="' + esc(p.src) + '" alt="' + esc(set.name) + ' booster pack art" decoding="async" draggable="false">').join('');
-  const year = (set.released || '').slice(0, 4);
-  const era = [set.series, year].filter(Boolean).join(' · ');
+  const relDate = (() => {
+    const m = /^(\d{4})-(\d{2})/.exec(set.released || '');
+    if (!m) return (set.released || '').slice(0, 4);
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const mo = months[parseInt(m[2], 10) - 1];
+    return mo ? (mo + ' ' + m[1]) : m[1];
+  })();
+  const era = [set.series, relDate].filter(Boolean).join(' · ');
   return '<div class="page bcover ' + side + '"><div class="bcoverin">' +
     '<div class="bkicker">Booster Pack</div>' +
     '<h2>' + esc(set.name) + '</h2>' +
