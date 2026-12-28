@@ -106,6 +106,54 @@ def booster_pack_price(sid):
     except Exception:
         return None
 
+BOOSTER_RELEASE_DATES = {
+    "swsh1": "2020-02-07",
+    "swsh2": "2020-05-01",
+    "swsh3": "2020-08-14",
+    "swsh3.5": "2020-09-25",
+    "swsh4": "2020-11-13",
+    "swsh4.5": "2021-02-19",
+    "swsh5": "2021-03-19",
+    "swsh6": "2021-06-18",
+    "swsh7": "2021-08-27",
+    "cel25": "2021-10-08",
+    "swsh8": "2021-11-12",
+    "swsh9": "2022-02-25",
+    "swsh10": "2022-05-27",
+    "swsh10.5": "2022-07-01",
+    "swsh11": "2022-09-09",
+    "swsh12": "2022-11-11",
+    "swsh12.5": "2023-01-20",
+    "sv01": "2023-03-31",
+    "sv02": "2023-06-09",
+    "sv03": "2023-08-11",
+    "sv03.5": "2023-09-22",
+    "sv04": "2023-11-03",
+    "sv04.5": "2024-01-26",
+    "sv05": "2024-03-22",
+    "sv06": "2024-05-24",
+    "sv06.5": "2024-08-02",
+    "sv07": "2024-09-13",
+    "sv08": "2024-11-08",
+    "sv08.5": "2025-01-17",
+    "sv09": "2025-03-28",
+    "sv10": "2025-05-30",
+    "sv10.5b": "2025-07-18",
+    "sv10.5w": "2025-07-18",
+    "me01": "2025-09-26",
+    "me02": "2025-11-14",
+    "me02.5": "2026-01-30",
+    "me03": "2026-03-27",
+    "me04": "2026-05-22",
+    "me05": "2026-07-17",
+    "30th": "2026-09-16",
+    "me06": "2026-11-06",
+    "sm4": "2017-11-03",
+    "sm8": "2018-11-02",
+    "sm10": "2019-05-03",
+    "sm11": "2019-08-02"
+}
+
 def build_booster_binders(entries, cards):
     if not os.path.exists(BOOSTER_DB):
         return []
@@ -206,7 +254,7 @@ def build_booster_binders(entries, cards):
             "name": set_name,
             "series": info.get("series") or "",
             "kind": info.get("kind") or "",
-            "released": info.get("release_date") or "",
+            "released": BOOSTER_RELEASE_DATES.get(sid) or info.get("release_date") or "",
             "owned": len(owned_dex),
             "slots": len(slots),
             "packs": packs,
@@ -220,7 +268,9 @@ def build_booster_binders(entries, cards):
             if price_info.get("productName"):
                 rec["packProduct"] = price_info["productName"]
         out.append(rec)
-    out.sort(key=lambda s: (-s["owned"], s["released"] or "", s["name"]))
+    # Newest release first; same-day sets alphabetical by name.
+    out.sort(key=lambda s: s["name"].lower())
+    out.sort(key=lambda s: s["released"] or "", reverse=True)
     return out
 
 
