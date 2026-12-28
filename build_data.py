@@ -41,9 +41,33 @@ BOOSTER_SUBSETS = {
     "swsh4.5": [("swsh4.5sv", "")],
     "swsh12.5": [("swsh12.5gg", "")],
     "30th": [("30th-c", "CC")],
+    "cel25": [("cel25cc", "")],
 }
+# Released English booster sets from Sword & Shield, Scarlet & Violet, and Mega Evolution.
+MODERN_BOOSTER_SETS = [
+    "swsh1", "swsh2", "swsh3", "swsh3.5", "swsh4", "swsh4.5", "swsh5", "swsh6", "swsh7", "swsh8",
+    "swsh9", "swsh10", "swsh10.5", "swsh11", "swsh12", "swsh12.5", "cel25",
+    "sv01", "sv02", "sv03", "sv03.5", "sv04", "sv04.5", "sv05", "sv06", "sv06.5", "sv07", "sv08",
+    "sv08.5", "sv09", "sv10", "sv10.5b", "sv10.5w",
+    "me01", "me02", "me02.5", "me03", "me04", "me05", "me06", "30th",
+]
+MODERN_SET_NAMES = {
+    "swsh1": "Sword & Shield",
+    "swsh2": "Rebel Clash",
+    "swsh3": "Darkness Ablaze",
+    "swsh3.5": "Champion's Path",
+    "swsh4": "Vivid Voltage",
+    "swsh6": "Chilling Reign",
+    "swsh7": "Evolving Skies",
+    "swsh8": "Fusion Strike",
+    "swsh10.5": "Pokémon GO",
+    "swsh11": "Lost Origin",
+    "swsh12": "Silver Tempest",
+    "cel25": "Celebrations",
+}
+
 # Sets whose cover shows one TCGplayer product photo that already pictures every pack art.
-PACK_COMPILATION = {"sv06", "sv03", "sv02", "swsh9", "swsh5", "swsh4.5", "swsh10"}
+PACK_COMPILATION = {"sv06", "sv03", "sv02", "swsh9", "swsh5", "swsh4.5", "swsh10", "swsh1", "swsh2", "swsh3", "swsh3.5", "swsh4", "swsh6", "swsh7", "swsh8", "swsh11", "swsh12"}
 
 def _num_key(local_id):
     s = str(local_id)
@@ -101,9 +125,35 @@ def build_booster_binders(entries, cards):
             continue
         owned_by_set.setdefault(sid, []).append(d)
     out = []
-    for sid, owned_dex in owned_by_set.items():
+    set_ids = list(owned_by_set)
+    for sid in MODERN_BOOSTER_SETS:
+        if sid in db and sid not in owned_by_set:
+            set_ids.append(sid)
+            owned_by_set[sid] = []
+    for sid in set_ids:
+        owned_dex = owned_by_set[sid]
         info = meta.get(sid, {})
-        set_name = info.get("set_name") or next((cards[d].get("set_name") for d in owned_dex), sid)
+        cache_name = ""
+        cache_date = ""
+        cache_series = ""
+        cache_path = os.path.join(HERE, "..", "set_cache", f"{sid}.json")
+        if os.path.exists(cache_path):
+            try:
+                with open(cache_path, encoding="utf-8") as f:
+                    cached = json.load(f)
+                cache_name = cached.get("name") or ""
+                cache_date = cached.get("releaseDate") or ""
+                serie = cached.get("serie") or {}
+                cache_series = serie.get("name") if isinstance(serie, dict) else ""
+            except Exception:
+                pass
+        set_name = info.get("set_name") or MODERN_SET_NAMES.get(sid) or cache_name or next((cards[d].get("set_name") for d in owned_dex), sid)
+        if not info.get("series") and cache_series:
+            info = dict(info)
+            info["series"] = cache_series
+        if not info.get("release_date") and cache_date:
+            info = dict(info)
+            info["release_date"] = cache_date
         official = None
         cache = os.path.join(HERE, "..", "set_cache", f"{sid}.json")
         if os.path.exists(cache):
